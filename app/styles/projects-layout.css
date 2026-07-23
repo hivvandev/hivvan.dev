@@ -226,6 +226,11 @@
   }
 
   .project-editorial-heading[data-summary-layout="wrapped"]
+    .project-status {
+    top: calc(0px - var(--space-4));
+  }
+
+  .project-editorial-heading[data-summary-layout="wrapped"]
     .project-title-row {
     float: left;
     margin: 0 var(--project-editorial-inline-gap) 0 0;

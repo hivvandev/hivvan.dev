@@ -25,6 +25,10 @@ const desktopHeroViewports: ViewportSize[] = [
   { width: 1024, height: 600 },
 ];
 
+const wrappedProjectViewports = desktopHeroViewports.filter(
+  ({ width }) => width >= 1280,
+);
+
 const portraitMobileViewports: ViewportSize[] = [
   { width: 430, height: 932 },
   { width: 430, height: 656 },
@@ -919,6 +923,34 @@ test.describe("text resize", () => {
         footerIsUnclipped: true,
       });
     });
+  }
+});
+
+test("keeps the Lens status above its wrapped desktop title", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  for (const viewport of wrappedProjectViewports) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+
+    const lensProject = page.locator(".project-entry").filter({
+      has: page.getByRole("heading", { level: 3, name: "Lens" }),
+    });
+    const statusRectangle = await measureElement(
+      lensProject.locator(".project-status"),
+      "Lens status",
+    );
+    const titleRectangle = await measureElement(
+      lensProject.getByRole("heading", { level: 3, name: "Lens" }),
+      "Lens title",
+    );
+
+    expect(
+      statusRectangle.y + statusRectangle.height,
+      `Lens status should clear the title at ${formatViewport(viewport)}.`,
+    ).toBeLessThanOrEqual(titleRectangle.y + 1);
   }
 });
 
