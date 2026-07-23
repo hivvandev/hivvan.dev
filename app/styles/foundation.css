@@ -1,0 +1,206 @@
+:root {
+  --bg: #000;
+  --ink: #fff;
+  --muted: rgba(255, 255, 255, 0.48);
+  --line: rgba(255, 255, 255, 0.16);
+  --line-strong: rgba(255, 255, 255, 0.36);
+  --brand-red: #d84a4a;
+  --signal-teal: #2dd4bf;
+  --signal-glow: rgba(45, 212, 191, 0.24);
+  --surface-hero: #dc510b;
+  --foreground-hero: #000;
+  --display-title: #248005;
+  --display-shadow: #0d3f05;
+  --display-shadow-offset: clamp(2px, 0.03em, 4px);
+  --accent-on-dark: var(--surface-hero);
+  --interactive-on-dark: #00a63e;
+  --warm-white: #f1ddd3;
+  --font-body:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", monospace;
+  --font-mono: var(--font-body);
+  --font-digital: "IBM Plex Mono", var(--font-mono);
+  --font-role: "Tektur", var(--font-digital);
+  --font-pixel: "Silkscreen", var(--font-digital);
+  --layout-max: 1440px;
+  --page-pad: 20px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 3rem;
+  --type-micro: 0.6875rem;
+  --type-caption: 0.75rem;
+  --type-meta: 0.78rem;
+  --type-body: 0.94rem;
+  --type-hero: 3.15rem;
+  --type-section-title: 1.8rem;
+  --leading-title: 1.12;
+  --leading-body: 1.55;
+  --leading-meta: 1.38;
+  --motion-fast: 160ms;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  --font-body:
+    var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-mono: var(--font-body);
+  --font-digital: var(--font-ibm-plex-mono), var(--font-mono);
+  --font-role: var(--font-tektur), var(--font-digital);
+  --font-pixel: var(--font-silkscreen), var(--font-digital);
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Global element defaults */
+
+* {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: 50;
+  transform: translateY(-200%);
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  padding: 0.65rem 0.8rem;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Site shell */
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+  padding-bottom: calc(var(--space-8) * 2.5);
+}
+
+/* Home page shell */
+
+.personal-page {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  min-height: 100vh;
+  margin-left: -50vw;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.personal-hero,
+.projects-section,
+.footer-contact {
+  position: relative;
+  padding-inline: var(--page-pad);
+}
+
+.projects-section,
+.footer-contact {
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+}
+
+/* Shared typography */
+
+.hero-actions,
+.footer-contact {
+  font-family: var(--font-mono);
+  font-size: var(--type-meta);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: var(--leading-meta);
+  text-transform: none;
+}
+
+/* Links and actions */
+
+.hero-action-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+}
+
+.hero-actions a,
+.footer-contact a {
+  transition:
+    color 180ms ease,
+    opacity 180ms ease,
+    text-shadow 180ms ease;
+}
+
+.hero-actions a {
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 0.18rem;
+}

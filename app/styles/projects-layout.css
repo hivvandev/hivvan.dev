@@ -1,0 +1,284 @@
+/* Projects section */
+
+.projects-section {
+  --project-screen: #020202;
+  --project-copy-muted: rgba(241, 221, 211, 0.7);
+  --project-index-resting: #00752c;
+  display: grid;
+  gap: clamp(var(--space-8), 5vw, 4.5rem);
+  padding-block: var(--space-8);
+}
+
+/* The heading alone owns its animated letter and rule cropping. */
+
+.projects-heading {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  overflow: hidden;
+}
+
+.projects-heading h2 {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  margin-top: 0;
+  padding-inline: max(
+    var(--page-pad),
+    calc((100vw - var(--layout-max)) / 2 + var(--page-pad))
+  );
+  color: var(--display-title);
+  font-size: var(--type-section-title);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: var(--leading-title);
+  text-shadow:
+    calc(0px - var(--display-shadow-offset))
+    var(--display-shadow-offset)
+    0
+    var(--display-shadow);
+}
+
+.projects-title-character {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+}
+
+.projects-title-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  height: 3px;
+  background: var(--accent-on-dark);
+  transform-origin: right center;
+}
+
+@media (min-width: 981px) {
+  .projects-section {
+    padding-block: var(--space-7) var(--space-8);
+  }
+
+  .projects-heading h2 {
+    font-family: var(--font-role);
+    font-size: 3.75rem;
+    font-weight: 800;
+    line-height: 0.82;
+  }
+}
+
+.project-list {
+  display: grid;
+  gap: clamp(4rem, 7vw, 6.5rem);
+}
+
+.project-entry {
+  min-width: 0;
+}
+
+.project-editorial-layout {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.78fr) minmax(32rem, 1.22fr);
+  grid-template-areas:
+    "heading media"
+    "heading technical"
+    "stack stack";
+  grid-template-rows: auto minmax(11rem, 1fr) 4.75rem;
+  column-gap: clamp(4rem, 7vw, 7rem);
+  row-gap: clamp(var(--space-5), 2.5vw, var(--space-7));
+  min-height: clamp(46rem, 76vh, 52rem);
+}
+
+.project-heading {
+  grid-area: heading;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.project-media {
+  grid-area: media;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.project-editorial-heading {
+  position: relative;
+  align-self: start;
+  max-width: 31rem;
+  padding-top: var(--space-5);
+}
+
+.project-editorial-heading .project-title-row h3 {
+  color: var(--display-title);
+  font-size: min(clamp(5.25rem, 8vw, 8rem), 30cqi);
+  line-height: 0.78;
+  text-shadow:
+    calc(0px - var(--display-shadow-offset))
+    var(--display-shadow-offset)
+    0
+    var(--display-shadow);
+}
+
+.project-entry[data-media-position="left"] .project-title-row h3 {
+  text-shadow:
+    var(--display-shadow-offset)
+    var(--display-shadow-offset)
+    0
+    var(--display-shadow);
+}
+
+.project-status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  color: var(--accent-on-dark);
+  font-family: var(--font-digital);
+  font-size: clamp(0.75rem, 0.9vw, 0.875rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.project-editorial-heading .project-editorial-summary {
+  max-width: 38ch;
+  margin-top: var(--space-7);
+  color: var(--warm-white);
+  font-family: var(--font-mono);
+  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.72;
+  text-align: justify;
+  text-align-last: left;
+  text-wrap: pretty;
+}
+
+.project-editorial-summary-visual,
+.project-editorial-summary-lead,
+.project-editorial-summary-body {
+  display: block;
+}
+
+.project-editorial-summary-lead {
+  white-space: pre-line;
+}
+
+.project-editorial-summary-lead
+  + .project-editorial-summary-body {
+  margin-top: 0.35em;
+}
+
+@media (min-width: 981px) {
+  .project-editorial-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "heading media"
+      "technical technical"
+      "stack stack";
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(3rem, 4vw, 4rem);
+    row-gap: var(--space-4);
+    min-height: 0;
+  }
+
+  .project-entry[data-media-position="left"]
+    .project-editorial-layout {
+    grid-template-areas:
+      "media heading"
+      "technical technical"
+      "stack stack";
+  }
+
+  .project-editorial-heading {
+    max-width: none;
+  }
+
+  .project-editorial-heading .project-title-row h3 {
+    font-size: min(clamp(7rem, 9.25vw, 9.75rem), 30cqi);
+  }
+
+  .project-editorial-heading .project-editorial-summary {
+    font-size: clamp(1.08rem, 1.25vw, 1.25rem);
+    line-height: 1.58;
+    hyphens: none;
+    text-justify: inter-word;
+  }
+
+  .project-entry .project-technical-index {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+}
+
+@media (min-width: 1280px) {
+  .project-editorial-heading[data-summary-layout="wrapped"] {
+    --project-editorial-inline-gap: clamp(0.85rem, 1vw, 1rem);
+
+    display: flow-root;
+  }
+
+  .project-editorial-heading[data-summary-layout="wrapped"]
+    .project-title-row {
+    float: left;
+    margin: 0 var(--project-editorial-inline-gap) 0 0;
+    transform: translateY(-0.3rem);
+  }
+
+  .project-editorial-heading .project-title-row h3 {
+    font-size: min(clamp(8.75rem, 10.5vw, 10.25rem), 30cqi);
+  }
+
+  .project-editorial-heading .project-editorial-summary {
+    max-width: none;
+    font-size: clamp(1.35rem, 1.65vw, 1.5rem);
+    line-height: 1.64;
+  }
+
+  .project-editorial-heading[data-summary-layout="wrapped"]
+    .project-editorial-summary {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .project-editorial-heading[data-summary-layout="wrapped"]
+    .project-editorial-summary-visual {
+    display: contents;
+  }
+
+  .project-editorial-heading[data-summary-layout="wrapped"]
+    .project-editorial-summary-lead {
+    padding-top: var(--space-1);
+  }
+
+  .project-editorial-heading[data-summary-layout="wrapped"]
+    .project-editorial-summary-body {
+    clear: both;
+    margin-top: 0;
+    padding-top: 0.65em;
+  }
+
+  .project-editorial-heading[data-summary-layout="stacked"]
+    .project-editorial-summary {
+    margin-top: var(--space-1);
+    padding-top: 0;
+    line-height: 1.45;
+  }
+}
+
+.project-entry .project-media {
+  align-self: start;
+  justify-items: end;
+  padding-block: 0;
+}
+
+.project-entry[data-media-position="left"] .project-media {
+  justify-items: start;
+}

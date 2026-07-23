@@ -1,0 +1,314 @@
+/* Project media viewer */
+
+.project-media-window {
+  position: relative;
+  width: min(100%, 38rem);
+  aspect-ratio: 960 / 680;
+  color: var(--accent-on-dark);
+}
+
+.project-media-window-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-media-position="left"] .project-media-window-frame {
+  transform: scaleX(-1);
+  transform-origin: center;
+}
+
+.project-media-window-shadow {
+  fill: var(--accent-on-dark);
+}
+
+.project-media-window-surface {
+  fill: var(--project-screen);
+  stroke: var(--accent-on-dark);
+  stroke-width: 6;
+}
+
+.project-media-window-seam {
+  fill: none;
+  stroke: var(--bg);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 5;
+}
+
+.project-media-window-rule {
+  fill: none;
+  stroke: var(--accent-on-dark);
+  stroke-width: 5;
+}
+
+.project-media-window-header {
+  position: absolute;
+  top: 3.7%;
+  right: 8.2%;
+  left: 4.5%;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+  align-items: center;
+  height: 8.5%;
+  color: var(--accent-on-dark);
+  font-family: var(--font-digital);
+  font-size: var(--type-micro);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.project-media-window-dots {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.project-media-window-dots span {
+  width: 0.55rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.project-media-window-content {
+  position: absolute;
+  top: 14%;
+  right: 8.2%;
+  bottom: 10.8%;
+  left: 4.5%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2.75rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-media-position="left"] .project-media-window-header,
+[data-media-position="left"] .project-media-window-content {
+  right: 4.5%;
+  left: 8.2%;
+}
+
+.project-media-index {
+  display: inline-flex;
+  overflow: hidden;
+  color: var(--accent-on-dark);
+}
+
+.project-media-index > span {
+  display: inline-block;
+}
+
+.project-media-screen {
+  appearance: none;
+  position: relative;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  background: var(--project-screen);
+  color: inherit;
+  cursor: zoom-in;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+.project-media-screen:focus-visible {
+  outline: 2px solid var(--interactive-on-dark);
+  outline-offset: -2px;
+}
+
+.project-entry .project-media-screen {
+  height: 100%;
+  min-height: 0;
+}
+
+.project-media-transition {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.project-media-transition img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.project-media-controls {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  min-height: 2.75rem;
+}
+
+.project-media-control {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent-on-dark);
+  cursor: pointer;
+  font-family: var(--font-role);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0;
+  transition: color var(--motion-fast) ease;
+}
+
+.project-media-control:hover,
+.project-media-control:focus-visible {
+  color: var(--interactive-on-dark);
+  outline: 0;
+}
+
+.project-media-control:disabled {
+  color: var(--project-copy-muted);
+  cursor: default;
+  opacity: 0.28;
+}
+
+.project-media-name {
+  display: block;
+  min-width: 0;
+  align-self: center;
+  color: var(--accent-on-dark);
+  font-family: var(--font-digital);
+  font-size: var(--type-meta);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  overflow: visible;
+  overflow-wrap: anywhere;
+  padding-inline: var(--space-3);
+  text-align: center;
+  text-overflow: clip;
+  text-transform: uppercase;
+  white-space: normal;
+}
+
+.project-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  grid-template-columns: minmax(2rem, 5vw) minmax(0, 1fr) minmax(2rem, 5vw);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding: clamp(var(--space-4), 4vw, var(--space-8));
+  background: rgba(0, 0, 0, 0.94);
+  color: var(--ink);
+}
+
+.project-lightbox[open] {
+  display: grid;
+}
+
+html:has(.project-lightbox[open]),
+body:has(.project-lightbox[open]) {
+  overflow: hidden;
+}
+
+.project-lightbox::backdrop {
+  background: var(--bg);
+}
+
+.project-lightbox-counter {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  color: var(--muted);
+  font-size: var(--type-caption);
+  line-height: var(--leading-meta);
+}
+
+.project-lightbox-close,
+.project-lightbox-control {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  line-height: 1;
+  padding: var(--space-3);
+  transition: color var(--motion-fast) ease;
+}
+
+.project-lightbox-close:hover,
+.project-lightbox-close:focus-visible,
+.project-lightbox-control:hover,
+.project-lightbox-control:focus-visible {
+  color: var(--interactive-on-dark);
+  outline: 0;
+}
+
+.project-lightbox-control:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.35;
+}
+
+.project-lightbox-close {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  font-size: 1.25rem;
+}
+
+.project-lightbox-control {
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  font-size: clamp(1.75rem, 4vw, 3rem);
+}
+
+.project-lightbox-control-previous {
+  grid-column: 1;
+}
+
+.project-lightbox-control-next {
+  grid-column: 3;
+}
+
+.project-lightbox-media {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.project-lightbox-image-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(76vw, 1280px);
+  max-height: calc(100vh - 9rem);
+  max-height: calc(100dvh - 9rem);
+}
+
+.project-lightbox-image-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 9rem);
+  max-height: calc(100dvh - 9rem);
+  object-fit: contain;
+}

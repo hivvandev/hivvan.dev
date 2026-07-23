@@ -1,0 +1,1109 @@
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import {
+  expectNoBrowserIssues,
+  watchBrowserIssues,
+} from "./browserIssues";
+
+test("renders and operates the Tracer project", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const tracerProject = projectByName(page, "Tracer");
+  const technicalTabs = tracerProject.getByRole("tab");
+  const localFirstTab = tracerProject.getByRole("tab", {
+    name: "Local-first",
+  });
+  const moneyIntegrityTab = tracerProject.getByRole("tab", {
+    name: "Money integrity",
+  });
+  const readout = tracerProject.getByRole("tabpanel");
+  const mediaGroup = tracerProject.getByRole("group", {
+    name: "Tracer screenshots",
+  });
+  const tracerHeading = tracerProject.getByRole("heading", {
+    level: 3,
+    name: "Tracer",
+  });
+  const screenName = mediaGroup.locator(".project-media-name");
+  const screenImage = mediaGroup.locator(".project-media-screen img");
+
+  await mediaGroup.scrollIntoViewIfNeeded();
+  await expect(mediaGroup).toBeVisible();
+  await expect(screenName).toHaveText("Overview");
+  await expectImageLoaded(screenImage);
+  await expect(technicalTabs).toHaveCount(5);
+  await expect(localFirstTab).toHaveAttribute("aria-selected", "true");
+  await expect(readout).toContainText(
+    "SQLite data stays local without a hosted backend.",
+  );
+
+  const mediaBox = await mediaGroup.boundingBox();
+  const headingBox = await tracerHeading.boundingBox();
+
+  if (!mediaBox || !headingBox) {
+    throw new Error("Tracer project orientation is not measurable.");
+  }
+
+  expect(mediaBox.x).toBeLessThan(headingBox.x);
+
+  await localFirstTab.focus();
+  await localFirstTab.press("ArrowRight");
+  await expect(moneyIntegrityTab).toBeFocused();
+  await expect(readout).toContainText(
+    "EUR amounts are stored as integer cents",
+  );
+
+  await moneyIntegrityTab.click();
+  await page.mouse.move(1, 1);
+  await expect(moneyIntegrityTab).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(readout).toContainText(
+    "EUR amounts are stored as integer cents",
+  );
+
+  await moneyIntegrityTab.click();
+  await page.mouse.move(1, 1);
+  await expect(localFirstTab).toHaveAttribute("aria-selected", "true");
+
+  const documentWidth = await page.evaluate(() => {
+    return document.documentElement.scrollWidth;
+  });
+  const viewport = page.viewportSize();
+
+  if (!viewport) {
+    throw new Error("Tracer viewport is not measurable.");
+  }
+
+  expect(documentWidth).toBe(viewport.width);
+
+  expectNoBrowserIssues(issues);
+});
+
+test("keeps each project summary in its intended editorial flow", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const lensProject = projectByName(page, "Lens");
+  const tracerProject = projectByName(page, "Tracer");
+
+  await expect(
+    lensProject.getByText("Active Development", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    tracerProject.getByText("Active Development", { exact: true }),
+  ).toBeVisible();
+
+  const lensTitleBox = await lensProject
+    .getByRole("heading", { level: 3, name: "Lens" })
+    .boundingBox();
+  const lensLead = lensProject.locator(
+    ".project-editorial-summary-lead",
+  );
+  const lensBodyBox = await lensProject
+    .locator(".project-editorial-summary-body")
+    .boundingBox();
+  const tracerTitleBox = await tracerProject
+    .getByRole("heading", { level: 3, name: "Tracer" })
+    .boundingBox();
+  const tracerBodyBox = await tracerProject
+    .locator(".project-editorial-summary-body")
+    .boundingBox();
+
+  if (
+    !lensTitleBox ||
+    !lensBodyBox ||
+    !tracerTitleBox ||
+    !tracerBodyBox
+  ) {
+    throw new Error("Project summary flow is not measurable.");
+  }
+
+  await expect(lensLead).toHaveText(
+    "I built Lens\nto turn noisy\noperational",
+  );
+  await expect(
+    lensProject.locator(".project-editorial-summary-body"),
+  ).toHaveText(/^events into traceable incidents\./);
+  expect(lensBodyBox.y).toBeGreaterThan(
+    lensTitleBox.y + lensTitleBox.height,
+  );
+  expect(tracerBodyBox.y).toBeGreaterThan(
+    tracerTitleBox.y + tracerTitleBox.height,
+  );
+  expect(
+    Math.abs(tracerBodyBox.x - tracerTitleBox.x),
+  ).toBeLessThanOrEqual(1);
+
+  expectNoBrowserIssues(issues);
+});
+
+test("exposes the same project capabilities for Lens and Tracer", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const lensProject = projectByName(page, "Lens");
+  const tracerProject = projectByName(page, "Tracer");
+
+  const lensStack = lensProject.locator(".project-technology-bar");
+  const lensTechnicalNumbers = lensProject.locator(
+    ".project-technical-tab-number",
+  );
+  const tracerStack = tracerProject.locator(".project-technology-bar");
+
+  await expect(lensTechnicalNumbers).toHaveCount(5);
+  await expect(lensTechnicalNumbers.first()).toHaveText("01");
+
+  const firstTechnicalLabel = lensProject
+    .locator(".project-technical-tab-label")
+    .first();
+  const technicalNumberSize = Number.parseFloat(
+    await lensTechnicalNumbers.first().evaluate(
+      (element) => getComputedStyle(element).fontSize,
+    ),
+  );
+  const technicalLabelSize = Number.parseFloat(
+    await firstTechnicalLabel.evaluate(
+      (element) => getComputedStyle(element).fontSize,
+    ),
+  );
+
+  expect(technicalNumberSize).toBeGreaterThan(48);
+  expect(technicalNumberSize).toBeLessThan(74);
+  expect(technicalLabelSize / technicalNumberSize).toBeGreaterThan(0.18);
+  expect(technicalLabelSize / technicalNumberSize).toBeLessThan(0.35);
+  await expect(
+    lensProject.locator(".project-technical-detail"),
+  ).toContainText("Repeated events produce a deterministic priority.");
+  await expect(
+    lensProject.locator(".project-technical-index svg"),
+  ).toHaveCount(1);
+  await expect(
+    lensProject.locator(".project-technical-signal-band"),
+  ).toHaveCount(1);
+  const signalBand = lensProject.locator(
+    ".project-technical-signal-band",
+  );
+  const signalStripes = signalBand.locator(
+    ".project-technical-signal-stripes",
+  );
+  const signalTrack = signalBand.locator(
+    ".project-technical-signal-track",
+  );
+
+  await expect(signalStripes.first()).toHaveCSS(
+    "fill",
+    "rgb(220, 81, 11)",
+  );
+  await expect(signalStripes).toHaveCount(1);
+  await expect(
+    signalBand.locator("pattern"),
+  ).toHaveAttribute("x", "17");
+  await expect(signalBand).toHaveCSS("opacity", "1");
+  await settleLensSummaryAnimation(lensProject);
+
+  await lensProject.locator(".project-technical-tab").nth(1).hover();
+  await expect(
+    lensProject.locator(".project-technical-index"),
+  ).toHaveAttribute("data-signal-moving", "true");
+  await expect(signalBand).toHaveCSS("opacity", "1");
+  await expect(signalTrack).toHaveCSS(
+    "animation-name",
+    "project-technical-belt-shift",
+  );
+  await expect(signalTrack).toHaveCSS(
+    "animation-play-state",
+    "running",
+  );
+  await expect(
+    lensProject.locator(".project-media-window-seam"),
+  ).toHaveCount(1);
+  await expect(
+    tracerProject.locator(".project-technical-tab-number"),
+  ).toHaveCount(5);
+  await expect(tracerProject.locator(".project-media")).toHaveCount(1);
+  await expect(
+    tracerProject.locator(".project-media-window-seam"),
+  ).toHaveCount(1);
+  await expect(
+    lensProject.locator(".project-media-window-frame"),
+  ).toHaveCSS("transform", "none");
+  await expect(
+    tracerProject.locator(".project-media-window-frame"),
+  ).toHaveCSS(
+    "transform",
+    "matrix(-1, 0, 0, 1, 0, 0)",
+  );
+  const lensTitle = lensProject.getByRole("heading", {
+    level: 3,
+    name: "Lens",
+  });
+  const tracerTitle = tracerProject.getByRole("heading", {
+    level: 3,
+    name: "Tracer",
+  });
+  const lensSummary = lensProject.locator(".project-summary");
+  const tracerSummary = tracerProject.locator(".project-summary");
+  const lensTitleScale = await lensTitle.evaluate((element) => {
+    const transform = getComputedStyle(element).transform;
+
+    return new DOMMatrix(transform).d;
+  });
+
+  expect(
+    Number.parseFloat(
+      await lensTitle.evaluate(
+        (element) => getComputedStyle(element).fontSize,
+      ),
+    ),
+  ).toBeGreaterThan(140);
+  await expect(lensTitle).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(lensTitle).toHaveCSS("font-weight", "800");
+  await expect(lensTitle).toHaveCSS(
+    "text-shadow",
+    "rgb(13, 63, 5) -4px 4px 0px",
+  );
+  await expect(tracerTitle).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(tracerTitle).toHaveCSS(
+    "text-shadow",
+    "rgb(13, 63, 5) 4px 4px 0px",
+  );
+  expect(lensTitleScale).toBeCloseTo(1, 2);
+  expect(
+    await lensTitle.evaluate(
+      (element) => getComputedStyle(element).fontFamily,
+    ),
+  ).toContain("tektur");
+  await expect(lensSummary).toHaveCSS("text-align", "justify");
+  await expect(lensSummary).toHaveCSS("font-weight", "500");
+  await expect(lensSummary).toHaveCSS("color", "rgb(241, 221, 211)");
+  const lensSummarySize = Number.parseFloat(
+    await lensSummary.evaluate(
+      (element) => getComputedStyle(element).fontSize,
+    ),
+  );
+  const tracerSummarySize = Number.parseFloat(
+    await tracerSummary.evaluate(
+      (element) => getComputedStyle(element).fontSize,
+    ),
+  );
+
+  expect(Math.abs(tracerSummarySize - lensSummarySize)).toBeLessThanOrEqual(
+    0.1,
+  );
+  await expect(lensStack).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(
+    lensStack.locator(".project-technology-label").first(),
+  ).toHaveCSS("color", "rgb(0, 0, 0)");
+
+  const lensMediaBox = await lensProject
+    .locator(".project-media")
+    .boundingBox();
+  const lensHeadingBox = await lensProject
+    .locator(".project-heading")
+    .boundingBox();
+  const lensStackBox = await lensStack.boundingBox();
+  const lensTechnicalBox = await lensProject
+    .locator(".project-technical-index")
+    .boundingBox();
+  const lensTechnicalTabsBox = await lensProject
+    .locator(".project-technical-tabs")
+    .boundingBox();
+  const lensTechnicalTabBoxes = await lensProject
+    .locator(".project-technical-tab")
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const bounds = element.getBoundingClientRect();
+
+        return {
+          height: bounds.height,
+          width: bounds.width,
+          x: bounds.x,
+          y: bounds.y,
+        };
+      }),
+    );
+  const lensTechnicalDetailBox = await lensProject
+    .locator(".project-technical-detail")
+    .boundingBox();
+  const lensTechnicalHeading = lensProject.locator(
+    ".project-technical-detail h4",
+  );
+  const lensTechnicalBody = lensProject.locator(
+    ".project-technical-detail p",
+  );
+  const lensTechnicalHeadingBox = await lensTechnicalHeading.boundingBox();
+  const lensTechnicalBodyBox = await lensTechnicalBody.boundingBox();
+  const lensTechnicalScrambleCount = await lensProject
+    .locator(".project-technical-scramble")
+    .count();
+  const tracerHeadingBox = await tracerProject
+    .locator(".project-heading")
+    .boundingBox();
+  const tracerMediaBox = await tracerProject
+    .locator(".project-media")
+    .boundingBox();
+  const tracerTechnicalBox = await tracerProject
+    .locator(".project-technical-index")
+    .boundingBox();
+  const tracerStackBox = await tracerStack.boundingBox();
+
+  if (
+    !lensMediaBox ||
+    !lensHeadingBox ||
+    !lensStackBox ||
+    !lensTechnicalBox ||
+    !lensTechnicalTabsBox ||
+    !lensTechnicalDetailBox ||
+    !lensTechnicalHeadingBox ||
+    !lensTechnicalBodyBox ||
+    !tracerHeadingBox ||
+    !tracerMediaBox ||
+    !tracerTechnicalBox ||
+    !tracerStackBox
+  ) {
+    throw new Error("Project panels are not measurable.");
+  }
+
+  expect(lensMediaBox.x).toBeGreaterThan(lensHeadingBox.x);
+  expect(
+    Math.abs(lensMediaBox.height - lensHeadingBox.height),
+  ).toBeLessThanOrEqual(60);
+  const contentToTechnicalGap =
+    lensTechnicalBox.y -
+    Math.max(
+      lensHeadingBox.y + lensHeadingBox.height,
+      lensMediaBox.y + lensMediaBox.height,
+    );
+
+  expect(contentToTechnicalGap).toBeGreaterThanOrEqual(30);
+  expect(contentToTechnicalGap).toBeLessThanOrEqual(36);
+  expect(Math.abs(lensTechnicalBox.x - lensHeadingBox.x)).toBeLessThanOrEqual(
+    1,
+  );
+  expect(lensTechnicalBox.width).toBeGreaterThan(lensMediaBox.width);
+  expect(lensTechnicalDetailBox.y).toBeGreaterThan(
+    lensTechnicalTabsBox.y + lensTechnicalTabsBox.height,
+  );
+  expect(
+    Math.abs(lensTechnicalDetailBox.x - lensTechnicalBox.x),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(lensTechnicalDetailBox.width - lensTechnicalBox.width),
+  ).toBeLessThanOrEqual(2);
+  expect(lensTechnicalTabBoxes).toHaveLength(5);
+
+  for (let index = 0; index < lensTechnicalTabBoxes.length - 1; index += 1) {
+    const currentTab = lensTechnicalTabBoxes[index];
+    const nextTab = lensTechnicalTabBoxes[index + 1];
+    const distanceBetweenTabs =
+      nextTab.x - currentTab.x - currentTab.width;
+
+    expect(Math.abs(distanceBetweenTabs)).toBeLessThanOrEqual(1);
+  }
+
+  const tabsToDetailGap =
+    lensTechnicalDetailBox.y -
+    lensTechnicalTabsBox.y -
+    lensTechnicalTabsBox.height;
+
+  expect(tabsToDetailGap).toBeLessThanOrEqual(48);
+  expect(
+    Math.abs(lensTechnicalBodyBox.x - lensTechnicalHeadingBox.x),
+  ).toBeLessThanOrEqual(1);
+  expect(lensTechnicalBodyBox.y).toBeGreaterThan(
+    lensTechnicalHeadingBox.y + lensTechnicalHeadingBox.height,
+  );
+  const detailToStackGap =
+    lensStackBox.y -
+    lensTechnicalDetailBox.y -
+    lensTechnicalDetailBox.height;
+
+  expect(detailToStackGap).toBeGreaterThanOrEqual(30);
+  expect(detailToStackGap).toBeLessThanOrEqual(34);
+  expect(lensTechnicalScrambleCount).toBe(2);
+  await expect(lensTechnicalHeading).toHaveCSS(
+    "color",
+    "rgb(241, 221, 211)",
+  );
+  await expect(lensTechnicalHeading).toHaveCSS("white-space", "nowrap");
+  await expect(lensTechnicalBody).toHaveCSS(
+    "color",
+    "rgba(241, 221, 211, 0.7)",
+  );
+  await expect(lensTechnicalBody).toHaveCSS("text-align", "justify");
+  expect(lensStackBox.width).toBeGreaterThan(lensHeadingBox.width);
+  expect(tracerMediaBox.x).toBeLessThan(tracerHeadingBox.x);
+  expect(
+    Math.abs(tracerTechnicalBox.x - tracerMediaBox.x),
+  ).toBeLessThanOrEqual(1);
+  expect(tracerTechnicalBox.width).toBeGreaterThan(tracerMediaBox.width);
+  expect(
+    Math.abs(tracerStackBox.width - tracerTechnicalBox.width),
+  ).toBeLessThanOrEqual(1);
+  const tracerContentToTechnicalGap =
+    tracerTechnicalBox.y -
+    Math.max(
+      tracerHeadingBox.y + tracerHeadingBox.height,
+      tracerMediaBox.y + tracerMediaBox.height,
+    );
+
+  expect(tracerContentToTechnicalGap).toBeGreaterThanOrEqual(30);
+  expect(tracerContentToTechnicalGap).toBeLessThanOrEqual(36);
+
+  expectNoBrowserIssues(issues);
+});
+
+test("operates the Lens technical index with the keyboard", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const lensProject = projectByName(page, "Lens");
+  const scoringTab = lensProject.getByRole("tab", {
+    name: "Scoring",
+  });
+  const idempotencyTab = lensProject.getByRole("tab", {
+    name: "Idempotency",
+  });
+  const deliveryTab = lensProject.getByRole("tab", {
+    name: "Delivery",
+  });
+  const readout = lensProject.getByRole("tabpanel");
+
+  await scoringTab.focus();
+  await scoringTab.press("ArrowDown");
+  await expect(idempotencyTab).toBeFocused();
+  await expect(idempotencyTab).toHaveAttribute("aria-selected", "true");
+
+  await idempotencyTab.press("End");
+  await expect(deliveryTab).toBeFocused();
+  await expect(readout).toContainText(
+    "Notifications move through an outbox.",
+  );
+
+  expectNoBrowserIssues(issues);
+});
+
+test("keeps the focused Lens topic selected after pointer preview", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const lensProject = projectByName(page, "Lens");
+  const scoringTab = lensProject.getByRole("tab", {
+    name: "Scoring",
+  });
+  const idempotencyTab = lensProject.getByRole("tab", {
+    name: "Idempotency",
+  });
+
+  await scoringTab.focus();
+  await scoringTab.press("ArrowRight");
+  await expect(idempotencyTab).toBeFocused();
+
+  await idempotencyTab.hover();
+  await page.mouse.move(1, 1);
+
+  await expect(idempotencyTab).toBeFocused();
+  await expect(idempotencyTab).toHaveAttribute("aria-selected", "true");
+  await expect(idempotencyTab).toHaveAttribute("tabindex", "0");
+
+  expectNoBrowserIssues(issues);
+});
+
+test("previews and pins Lens technical topics", async ({ page }) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const lensProject = projectByName(page, "Lens");
+  const scoringTab = lensProject.getByRole("tab", {
+    name: "Scoring",
+  });
+  const idempotencyTab = lensProject.getByRole("tab", {
+    name: "Idempotency",
+  });
+  const idempotencyKey = idempotencyTab.locator(
+    ".project-technical-tab-content",
+  );
+  const signalTrack = lensProject.locator(
+    ".project-technical-signal-track",
+  );
+  const readout = lensProject.getByRole("tabpanel");
+
+  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
+  await expect(readout).toHaveAccessibleName("Scoring");
+
+  await idempotencyTab.dispatchEvent("pointerenter", {
+    pointerType: "touch",
+  });
+  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
+  await expect(idempotencyTab).toHaveAttribute("data-pressed", "false");
+
+  await settleLensSummaryAnimation(lensProject);
+  await idempotencyTab.hover();
+  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
+  await expect(idempotencyTab).toHaveAttribute("aria-selected", "false");
+  await expect(idempotencyTab).toHaveAttribute("data-pressed", "true");
+  await expect(readout).toHaveAccessibleName("Scoring");
+  await expect(readout).toContainText(
+    "Exact retries recover the existing ingest result.",
+  );
+  await expect(
+    idempotencyTab.locator(".project-technical-tab-number"),
+  ).toHaveCSS("color", "rgb(0, 166, 62)");
+  await expect(
+    idempotencyTab.locator(".project-technical-tab-label"),
+  ).toHaveCSS("color", "rgb(241, 221, 211)");
+  await expect(signalTrack).toHaveCSS(
+    "animation-name",
+    "project-technical-belt-shift",
+  );
+  await expect(signalTrack).toHaveCSS(
+    "animation-play-state",
+    "running",
+  );
+  await expect.poll(async () =>
+    idempotencyKey.evaluate((element) => {
+      const transform = getComputedStyle(element).transform;
+
+      return new DOMMatrix(transform).m42;
+    }),
+  ).toBeGreaterThan(4);
+
+  await idempotencyTab.click();
+  await expect(idempotencyTab).toHaveAttribute("aria-selected", "true");
+  await expect(readout).toHaveAccessibleName("Idempotency");
+  await expect(signalTrack).toHaveCSS(
+    "animation-play-state",
+    "paused",
+  );
+
+  await idempotencyTab.click();
+  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
+  await expect(signalTrack).toHaveCSS(
+    "animation-play-state",
+    "paused",
+  );
+  await expect(readout).toContainText("deterministic priority");
+  await expect.poll(async () =>
+    idempotencyKey.evaluate((element) => {
+      const transform = getComputedStyle(element).transform;
+
+      return new DOMMatrix(transform).m42;
+    }),
+  ).toBeLessThan(1);
+
+  expectNoBrowserIssues(issues);
+});
+
+test("keeps project readouts and technology bars stable", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const lensProject = projectByName(page, "Lens");
+  const lensSurface = lensProject.locator(".project-editorial-layout");
+  const lensMedia = lensProject.locator(".project-media");
+  const lensTechnical = lensProject.locator(".project-technical-index");
+  const lensStack = lensProject.locator(".project-technology-bar");
+  const idempotencyTab = lensProject.getByRole("tab", {
+    name: "Idempotency",
+  });
+  const lensReadout = lensProject.getByRole("tabpanel");
+  const tracerProject = projectByName(page, "Tracer");
+  const tracerSurface = tracerProject.locator(".project-editorial-layout");
+  const tracerMedia = tracerProject.locator(".project-media");
+  const tracerTechnical = tracerProject.locator(
+    ".project-technical-index",
+  );
+  const tracerStack = tracerProject.locator(".project-technology-bar");
+  const recoveryTab = tracerProject.getByRole("tab", {
+    name: "Recovery",
+  });
+  const tracerReadout = tracerProject.getByRole("tabpanel");
+  const initialLensBox = await lensSurface.boundingBox();
+  const initialLensMediaBox = await lensMedia.boundingBox();
+  const initialLensTechnicalBox = await lensTechnical.boundingBox();
+  const initialLensStackBox = await lensStack.boundingBox();
+  const initialTracerBox = await tracerSurface.boundingBox();
+  const initialTracerMediaBox = await tracerMedia.boundingBox();
+  const initialTracerTechnicalBox = await tracerTechnical.boundingBox();
+  const initialTracerStackBox = await tracerStack.boundingBox();
+
+  if (
+    !initialLensBox ||
+    !initialLensMediaBox ||
+    !initialLensTechnicalBox ||
+    !initialLensStackBox ||
+    !initialTracerBox ||
+    !initialTracerMediaBox ||
+    !initialTracerTechnicalBox ||
+    !initialTracerStackBox
+  ) {
+    throw new Error("Project panels are not measurable.");
+  }
+
+  await idempotencyTab.click();
+  await expect(idempotencyTab).toHaveAttribute("aria-selected", "true");
+  await expect(lensReadout).toContainText(
+    "Exact retries recover the existing ingest result.",
+  );
+  await recoveryTab.click();
+  await expect(recoveryTab).toHaveAttribute("aria-selected", "true");
+  await expect(tracerReadout).toContainText(
+    "Backups support validation before restore.",
+  );
+
+  const updatedLensBox = await lensSurface.boundingBox();
+  const updatedLensStackBox = await lensStack.boundingBox();
+  const updatedTracerBox = await tracerSurface.boundingBox();
+  const updatedTracerStackBox = await tracerStack.boundingBox();
+
+  if (
+    !updatedLensBox ||
+    !updatedLensStackBox ||
+    !updatedTracerBox ||
+    !updatedTracerStackBox
+  ) {
+    throw new Error("Updated project panels are not measurable.");
+  }
+
+  const initialLensStackOffset =
+    initialLensStackBox.y - initialLensBox.y;
+  const updatedLensStackOffset =
+    updatedLensStackBox.y - updatedLensBox.y;
+  const initialTracerStackOffset =
+    initialTracerStackBox.y - initialTracerBox.y;
+  const updatedTracerStackOffset =
+    updatedTracerStackBox.y - updatedTracerBox.y;
+  const lensMediaToMenuGap =
+    initialLensTechnicalBox.y -
+    (initialLensMediaBox.y + initialLensMediaBox.height);
+  const tracerMediaToMenuGap =
+    initialTracerTechnicalBox.y -
+    (initialTracerMediaBox.y + initialTracerMediaBox.height);
+
+  expect(
+    Math.abs(lensMediaToMenuGap - tracerMediaToMenuGap),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(initialLensBox.height - updatedLensBox.height),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(initialLensStackOffset - updatedLensStackOffset),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(initialTracerBox.height - updatedTracerBox.height),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(initialTracerStackOffset - updatedTracerStackOffset),
+  ).toBeLessThanOrEqual(1);
+  expectNoBrowserIssues(issues);
+});
+
+test("keeps project transitions static with reduced motion", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const lensProject = projectByName(page, "Lens");
+  const editorialSummary = lensProject.locator(
+    ".project-editorial-summary > [aria-hidden='true']",
+  );
+  const mediaIndex = lensProject.locator(
+    ".project-media-index > span",
+  ).first();
+  const mediaTransition = lensProject.locator(
+    ".project-media-transition",
+  );
+  const mediaName = lensProject.locator(".project-media-name");
+
+  await expect(editorialSummary).not.toHaveAttribute("style");
+  await expect(mediaIndex).not.toHaveAttribute("style");
+  await expect(mediaTransition).not.toHaveAttribute("style");
+
+  await lensProject.getByRole("button", {
+    name: "Next screenshot",
+  }).click();
+
+  await expect(mediaName).toHaveText("Incidents");
+  await expect(mediaIndex).not.toHaveAttribute("style");
+  await expect(
+    lensProject.locator(".project-media-transition"),
+  ).not.toHaveAttribute("style");
+
+  await lensProject.getByRole("tab", {
+    name: "Idempotency",
+  }).click();
+
+  const technicalDetail = lensProject.getByRole("tabpanel");
+  const technicalScrambleText = technicalDetail.locator(
+    ".project-technical-scramble",
+  );
+  const technicalSignalTrack = lensProject.locator(
+    ".project-technical-signal-track",
+  );
+
+  await expect(technicalDetail).toContainText(
+    "Exact retries recover the existing ingest result.",
+  );
+  await expect(technicalScrambleText).toHaveCount(2);
+  await expect(technicalScrambleText.first()).toHaveText(
+    "Exact retries recover the existing ingest result.",
+  );
+  await expect(technicalScrambleText.nth(1)).toHaveText(
+    /POST \/api\/events hashes the canonical event identity/,
+  );
+  await expect(technicalScrambleText.first()).not.toHaveAttribute("style");
+  await expect(technicalScrambleText.nth(1)).not.toHaveAttribute("style");
+  const reducedSignalDuration = Number.parseFloat(
+    await technicalSignalTrack.evaluate(
+      (element) => getComputedStyle(element).animationDuration,
+    ),
+  );
+
+  expect(reducedSignalDuration).toBeLessThanOrEqual(0.00001);
+
+  expectNoBrowserIssues(issues);
+});
+
+test("navigates the Lens screen and opens the active image", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const mediaGroup = page.getByRole("group", {
+    name: "Lens screenshots",
+  });
+  const screenName = mediaGroup.locator(".project-media-name");
+  const previous = mediaGroup.getByRole("button", {
+    name: "Previous screenshot",
+  });
+  const nextButton = mediaGroup.getByRole("button", {
+    name: "Next screenshot",
+  });
+  const screenImage = mediaGroup.locator(".project-media-screen img");
+
+  await expect(screenName).toHaveText("Dashboard");
+  await expectImageLoaded(screenImage);
+
+  await expect(previous).toBeDisabled();
+
+  await nextButton.click();
+  await nextButton.click();
+  await nextButton.click();
+  await expect(screenName).toHaveText("Timeline");
+  await expect(nextButton).toBeDisabled();
+  await expectImageLoaded(screenImage);
+
+  const activeScreen = mediaGroup.getByRole("button", {
+    name: "Open Lens Timeline screenshot in large view",
+  });
+  const screenButton = mediaGroup.locator(".project-media-screen");
+
+  await activeScreen.click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Lens screenshot viewer",
+  });
+  const lightboxPrevious = dialog.getByRole("button", {
+    name: "Previous screenshot",
+  });
+  const lightboxNext = dialog.getByRole("button", {
+    name: "Next screenshot",
+  });
+  const counter = dialog.getByRole("status");
+  const largeImage = dialog.locator(".project-lightbox-image-wrap img");
+
+  await expect(dialog).toBeVisible();
+  await expect(counter).toHaveText("4 / 4");
+  await expect(lightboxNext).toBeDisabled();
+  await expectImageLoaded(largeImage);
+
+  await lightboxPrevious.click();
+  await expect(counter).toHaveText("3 / 4");
+  await expectImageLoaded(largeImage);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(screenButton).toBeFocused();
+
+  expectNoBrowserIssues(issues);
+});
+
+test.describe("mobile project media", () => {
+  test.use({
+    viewport: {
+      width: 390,
+      height: 844,
+    },
+  });
+
+  test("keeps the project screen inside the viewport", async ({ page }) => {
+    const issues = watchBrowserIssues(page);
+
+    await page.goto("/");
+
+    const mediaGroup = page.getByRole("group", {
+      name: "Lens screenshots",
+    });
+
+    await mediaGroup.scrollIntoViewIfNeeded();
+
+    const consoleBox = await mediaGroup
+      .locator(".project-media-window")
+      .boundingBox();
+
+    if (!consoleBox) {
+      throw new Error("Lens media console is not measurable.");
+    }
+
+    expect(consoleBox.x).toBeGreaterThanOrEqual(0);
+    expect(consoleBox.x + consoleBox.width).toBeLessThanOrEqual(390);
+    await expect(
+      mediaGroup.locator(".project-media-name"),
+    ).toHaveText("Dashboard");
+    await expectImageLoaded(
+      mediaGroup.locator(".project-media-screen img"),
+    );
+
+    const documentWidth = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+
+    expect(documentWidth).toBe(390);
+
+    expectNoBrowserIssues(issues);
+  });
+});
+
+test("renders the Lens technologies as static retro hardware", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const stack = page.getByLabel(
+    "Lens technologies: Java 21, Spring Boot, PostgreSQL, " +
+      "Flyway, React 19, Docker",
+  );
+  const segments = stack.locator(".project-technology-segment");
+  const labels = stack.locator(".project-technology-label");
+  const list = stack.locator(".project-technology-list");
+
+  await stack.scrollIntoViewIfNeeded();
+  await expect(labels).toHaveText([
+    "Java 21",
+    "Spring Boot",
+    "PostgreSQL",
+    "Flyway",
+    "React 19",
+    "Docker",
+  ]);
+  await expect(segments).toHaveCount(6);
+  await expect(stack).toHaveCSS("height", "84px");
+  await expect(segments.first()).toHaveCSS(
+    "background-color",
+    "rgb(220, 81, 11)",
+  );
+  await expect(labels.first()).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(labels.first()).toHaveCSS("font-weight", "700");
+  await expect(labels.first()).not.toHaveAttribute("style");
+  await expect(stack).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(list).toHaveCSS("background-color", "rgb(0, 0, 0)");
+
+  expect(
+    await stack.evaluate(
+      (element) => getComputedStyle(element, "::after").content,
+    ),
+  ).toBe("none");
+
+  expect(
+    await stack.evaluate(
+      (element) => getComputedStyle(element, "::before").content,
+    ),
+  ).toBe("none");
+
+  expect(
+    await stack.evaluate((element) =>
+      getComputedStyle(element).fontFamily.toLowerCase(),
+    ),
+  ).toContain("silkscreen");
+
+  expect(
+    await segments.first().evaluate(
+      (element) => getComputedStyle(element, "::before").backgroundImage,
+    ),
+  ).toBe("none");
+
+  const stackBox = await stack.boundingBox();
+  const firstSegmentBox = await segments.first().boundingBox();
+  const secondSegmentBox = await segments.nth(1).boundingBox();
+
+  if (!stackBox || !firstSegmentBox || !secondSegmentBox) {
+    throw new Error("Technology bar is not measurable.");
+  }
+
+  expect(firstSegmentBox.height).toBe(stackBox.height);
+  expect(secondSegmentBox.x).toBeGreaterThan(
+    firstSegmentBox.x + firstSegmentBox.width,
+  );
+
+  const separatorX =
+    (firstSegmentBox.x + firstSegmentBox.width + secondSegmentBox.x) / 2;
+  const separatorCutsThroughBar = await page.evaluate(
+    ({ bottom, top, x }) => {
+      const samplePoints = [top + 2, bottom - 2];
+
+      return samplePoints.every((y) => {
+        const element = document.elementFromPoint(x, y);
+
+        return !element?.closest(".project-technology-segment");
+      });
+    },
+    {
+      bottom: stackBox.y + stackBox.height,
+      top: stackBox.y,
+      x: separatorX,
+    },
+  );
+
+  expect(separatorCutsThroughBar).toBe(true);
+
+  await segments.first().hover();
+  await expect(segments.first()).toHaveCSS(
+    "background-color",
+    "rgb(220, 81, 11)",
+  );
+  await expect(labels.first()).toHaveCSS(
+    "color",
+    "rgb(0, 0, 0)",
+  );
+
+  expectNoBrowserIssues(issues);
+});
+
+test("keeps lightbox keyboard focus and navigation deterministic", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.goto("/");
+
+  const activeScreen = page.getByRole("button", {
+    name: "Open Lens Dashboard screenshot in large view",
+  });
+
+  await expectImageLoaded(activeScreen.locator("img"));
+  await activeScreen.click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Lens screenshot viewer",
+  });
+  const close = dialog.getByRole("button", {
+    name: "Close screenshot viewer",
+  });
+  const nextButton = dialog.getByRole("button", {
+    name: "Next screenshot",
+  });
+  const counter = dialog.getByRole("status");
+  const largeImage = dialog.locator(".project-lightbox-image-wrap img");
+
+  await expect(close).toBeFocused();
+  await expectImageLoaded(largeImage);
+
+  await page.keyboard.press("ArrowRight");
+  await expect(counter).toHaveText("2 / 4");
+  await expect(close).toBeFocused();
+  await expectImageLoaded(largeImage);
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(counter).toHaveText("1 / 4");
+  await expect(close).toBeFocused();
+  await expectImageLoaded(largeImage);
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(nextButton).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(activeScreen).toBeFocused();
+
+  await activeScreen.click();
+  await expect(dialog).toBeVisible();
+  await dialog
+    .locator(".project-lightbox-media")
+    .click({ position: { x: 1, y: 1 } });
+  await expect(dialog).toBeHidden();
+  await expect(activeScreen).toBeFocused();
+
+  expectNoBrowserIssues(issues);
+});
+
+function projectByName(page: Page, projectName: string) {
+  return page.locator(".project-entry").filter({
+    has: page.getByRole("heading", {
+      level: 3,
+      name: projectName,
+    }),
+  });
+}
+
+async function settleLensSummaryAnimation(lensProject: Locator) {
+  const summaryBody = lensProject.locator(
+    ".project-editorial-summary-body",
+  );
+  const summaryText =
+    "events into traceable incidents. Events are normalized and " +
+    "deduplicated before deterministic scoring, workflow changes " +
+    "enter activity history, and notifications move through an " +
+    "outbox with leasing and retries.";
+
+  await summaryBody.scrollIntoViewIfNeeded();
+  await expect.poll(() => summaryBody.textContent()).not.toBe(summaryText);
+  await expect(summaryBody).toHaveText(summaryText);
+}
+
+async function expectImageLoaded(projectImage: Locator) {
+  await expect
+    .poll(() =>
+      projectImage.evaluate((element) => {
+        const imageElement = element as HTMLImageElement;
+
+        return imageElement.complete && imageElement.naturalWidth > 0;
+      }),
+    )
+    .toBe(true);
+}

@@ -1,0 +1,547 @@
+/* Hero section */
+
+.personal-hero {
+  --hero-inline-pad: max(
+    var(--page-pad),
+    calc((100vw - var(--layout-max)) / 2 + var(--page-pad))
+  );
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: var(--space-4);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-inline: var(--hero-inline-pad);
+  padding-block: var(--space-6);
+  background: var(--surface-hero);
+  color: var(--foreground-hero);
+}
+
+.hero-animation-controller {
+  display: contents;
+}
+
+/* First screen composition */
+
+.hero-primary-screen {
+  display: contents;
+}
+
+.hero-topbar {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-row: 1;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* Intro window */
+
+.hero-intro-window {
+  display: block;
+  width: min(100%, 32rem);
+  height: auto;
+  justify-self: end;
+  overflow: visible;
+}
+
+.hero-intro-shadow,
+.hero-intro-ink {
+  fill: var(--foreground-hero);
+}
+
+.hero-intro-surface {
+  fill: var(--surface-hero);
+  stroke: var(--foreground-hero);
+  stroke-width: 6;
+}
+
+.hero-intro-rule,
+.hero-intro-stripes,
+.hero-intro-status-line {
+  fill: none;
+  stroke: var(--foreground-hero);
+  stroke-width: 5;
+}
+
+.hero-intro-domain,
+.hero-intro-label,
+.hero-intro-copy,
+.hero-intro-status {
+  fill: var(--foreground-hero);
+  font-family: var(--font-digital);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.hero-intro-domain {
+  font-size: 20px;
+}
+
+.hero-intro-label,
+.hero-intro-status {
+  font-size: 16px;
+}
+
+.hero-intro-copy {
+  font-size: 30px;
+}
+
+/* Toolbox window */
+
+.hero-toolbox-window {
+  position: relative;
+  z-index: 3;
+  grid-row: 3;
+  justify-self: center;
+  width: min(
+    calc(100vw - 2rem),
+    88rem,
+    160svh
+  );
+  aspect-ratio: 1400 / 230;
+  container-type: inline-size;
+  color: var(--foreground-hero);
+}
+
+.hero-toolbox-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hero-toolbox-shadow,
+.hero-toolbox-desktop-shadow {
+  fill: var(--foreground-hero);
+}
+
+.hero-toolbox-surface,
+.hero-toolbox-desktop-surface {
+  fill: var(--surface-hero);
+  stroke: var(--foreground-hero);
+  stroke-width: 6;
+}
+
+.hero-toolbox-rule,
+.hero-toolbox-desktop-rule {
+  fill: none;
+  stroke: var(--foreground-hero);
+  stroke-width: 5;
+}
+
+.hero-toolbox-mobile-frame {
+  display: none;
+}
+
+.hero-toolbox-header {
+  position: absolute;
+  top: 7%;
+  right: 4%;
+  left: 3.5%;
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  height: 17%;
+  font-family: var(--font-digital);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero-toolbox-title-mobile {
+  display: none;
+}
+
+.hero-toolbox-controls {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.hero-toolbox-controls span {
+  width: 0.68rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hero-toolbox-stripes {
+  display: grid;
+  gap: 0.24rem;
+  justify-self: end;
+  width: 9rem;
+}
+
+.hero-toolbox-stripes span {
+  height: 3px;
+  background: currentColor;
+}
+
+.technology-file-list {
+  position: absolute;
+  top: 31%;
+  right: 4%;
+  bottom: 16%;
+  left: 3.5%;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.technology-file {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) max-content;
+  gap: 0.35rem;
+  align-items: center;
+  justify-items: center;
+  justify-content: center;
+  min-width: 0;
+  color: var(--foreground-hero);
+  font-family: var(--font-digital);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: normal;
+}
+
+.technology-file-document {
+  position: relative;
+  display: grid;
+  width: 3.5rem;
+  height: 4.35rem;
+  place-items: center;
+}
+
+.technology-file-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--surface-hero);
+  stroke: currentColor;
+  stroke-linejoin: miter;
+  stroke-width: 3;
+}
+
+.technology-file-icon {
+  position: relative;
+  display: block;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+
+.technology-file-name {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.8rem, 1.05vw, 1rem);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: clip;
+  text-transform: uppercase;
+}
+
+/* Identity title: the stage contains entrance cropping; hero utilities stay in flow. */
+
+.hero-title-stage {
+  position: relative;
+  display: grid;
+  grid-row: 2;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.personal-hero h1 {
+  position: relative;
+  grid-column: 1;
+  grid-row: 3;
+  align-self: baseline;
+  justify-self: start;
+  z-index: 2;
+  margin-left: 0;
+  color: var(--display-title);
+  font-family: var(--font-digital);
+  font-size: 6.75rem;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 0.72;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.hero-name-character {
+  display: inline-block;
+  text-shadow:
+    calc(0px - var(--display-shadow-offset))
+    var(--display-shadow-offset)
+    0
+    var(--display-shadow);
+}
+
+.hero-role-display {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, min-content);
+  align-content: center;
+  align-items: baseline;
+  overflow: visible;
+  color: var(--foreground-hero);
+  font-family: var(--font-digital);
+  font-size: clamp(11.5rem, 15vw, 13.5rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 0.72;
+  pointer-events: none;
+  -webkit-text-stroke: 0.025em var(--foreground-hero);
+  text-transform: uppercase;
+  user-select: none;
+  width: 100%;
+}
+
+.hero-role-line {
+  display: block;
+  grid-column: 1;
+  align-self: baseline;
+  justify-self: start;
+  margin-left: 28%;
+  white-space: pre;
+}
+
+.hero-role-line:nth-child(1) {
+  grid-row: 1;
+}
+
+.hero-role-line:nth-child(2) {
+  grid-row: 2;
+}
+
+.hero-role-line:nth-child(3) {
+  grid-row: 3;
+}
+
+@media (min-width: 981px) {
+  .hero-topbar {
+    grid-template-columns: max-content minmax(28rem, 32rem);
+    justify-content: space-between;
+  }
+
+  .hero-intro-window {
+    margin-top: 2.25rem;
+    transform: translateX(-5.75rem);
+  }
+
+  .hero-role-display {
+    grid-template-rows: repeat(3, min-content) min-content;
+    align-content: start;
+    font-family: var(--font-role);
+    font-size: min(
+      clamp(8rem, min(15vw, 21.6svh), 13.5rem),
+      17.8cqi
+    );
+    font-weight: 900;
+    -webkit-text-stroke: 0;
+  }
+
+  .hero-role-line {
+    margin-left: 0;
+  }
+
+  .personal-hero h1 {
+    grid-row: 4;
+    align-self: start;
+    margin-left: 1.08em;
+    margin-top: -0.4em;
+    font-family: var(--font-role);
+    font-size: min(
+      clamp(4.5rem, min(calc(100vw / 12), 12svh), 7.5rem),
+      15.3cqi
+    );
+  }
+
+  .hero-toolbox-window {
+    min-height: 10rem;
+  }
+
+  .technology-file-document {
+    width: clamp(2.5rem, 5.6svh, 3.5rem);
+    height: clamp(3.1rem, 7svh, 4.35rem);
+  }
+
+  .technology-file-icon {
+    width: clamp(1.3rem, 3svh, 1.9rem);
+  }
+
+  .technology-file-name {
+    font-size: clamp(0.7rem, min(1.05vw, 1.6svh), 1rem);
+  }
+
+  .hero-topbar .hero-action-links {
+    justify-content: flex-start;
+  }
+
+  .hero-topbar .hero-action-output {
+    right: auto;
+    left: 0;
+    text-align: left;
+  }
+}
+
+/* Short desktop viewports keep the toolbox shadow and orange edge inside the first screen. */
+
+@media (min-width: 981px) and (max-height: 1000px) {
+  .personal-hero {
+    row-gap: clamp(
+      var(--space-1),
+      calc(7svh - 3.375rem),
+      var(--space-4)
+    );
+    padding-top: clamp(
+      var(--space-2),
+      calc(12svh - 6rem),
+      var(--space-6)
+    );
+    padding-bottom: clamp(var(--space-2), 1.2svh, var(--space-3));
+  }
+
+  .hero-intro-window {
+    width: min(100%, 32rem, 65svh);
+    margin-top: clamp(
+      var(--space-2),
+      calc(16svh - 7.75rem),
+      2.25rem
+    );
+  }
+
+  .hero-title-stage {
+    container-type: size;
+  }
+
+  .hero-role-display {
+    font-size: min(
+      clamp(8rem, min(15vw, 21.6svh), 13.5rem),
+      17.8cqi,
+      42.5cqh,
+      calc(22svh - 2rem)
+    );
+  }
+
+  .personal-hero h1 {
+    font-size: min(
+      clamp(4.5rem, min(calc(100vw / 12), 12svh), 7.5rem),
+      15.3cqi,
+      24cqh
+    );
+  }
+
+  .hero-toolbox-window {
+    width: min(calc(100vw - 2rem), 88rem, 145svh);
+  }
+}
+
+/* Hero actions */
+
+.hero-action-links {
+  position: relative;
+  justify-content: flex-end;
+  min-width: 15.5rem;
+  padding-bottom: var(--space-6);
+}
+
+.hero-action-item {
+  display: inline-flex;
+}
+
+.hero-action-output {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--foreground-hero);
+  opacity: 0;
+  pointer-events: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: right;
+  text-shadow: none;
+  transition: color 120ms linear;
+  visibility: hidden;
+  white-space: normal;
+}
+
+.hero-action-item:first-child .hero-action-output {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero-action-links:has(.hero-action-item:hover) .hero-action-output,
+.hero-action-links:has(.hero-action-item:focus-within) .hero-action-output {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-action-links:has(.hero-action-item:hover)
+  .hero-action-item:hover
+  .hero-action-output,
+.hero-action-links:has(.hero-action-item:focus-within)
+  .hero-action-item:focus-within
+  .hero-action-output {
+  color: var(--foreground-hero);
+  opacity: 1;
+  visibility: visible;
+}
+
+.personal-hero .hero-actions {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.personal-hero .hero-actions a {
+  border-color: var(--foreground-hero);
+  color: var(--foreground-hero);
+  text-transform: uppercase;
+}
+
+.personal-hero .hero-actions a:hover {
+  border-color: var(--foreground-hero);
+  background: var(--foreground-hero);
+  color: var(--warm-white);
+  opacity: 1;
+  text-shadow: none;
+}
+
+.personal-hero .hero-actions a:focus-visible {
+  border-color: var(--foreground-hero);
+  background: var(--warm-white);
+  color: var(--foreground-hero);
+  outline-color: var(--foreground-hero);
+}
+
+.personal-hero ::selection {
+  background: var(--foreground-hero);
+  color: var(--surface-hero);
+}

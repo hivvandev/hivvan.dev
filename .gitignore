@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+.vercel/
+out/
+
+# TypeScript
+*.tsbuildinfo
+
+# Production
+build/
+dist/
+
+# Local environment
+.env*
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Browser test artifacts
+.playwright-cli/
+blob-report/
+output/
+playwright-report/
+test-results/
+tmp/
+
+# System files
+.DS_Store
