@@ -11,18 +11,18 @@ const expectedSecondaryHeroText = [
   "> github.com/hivvandev",
   "hivvan.dev",
   "OUTPUT / IDENTITY",
-  "> I BUILD BACKEND SYSTEMS WITH JAVA,",
-  "SPRING BOOT AND POSTGRESQL.",
+  "> BACKEND SYSTEMS WITH JAVA AND PYTHON.",
+  "DATA INTEGRITY. EXPLICIT STATE.",
   "READY",
   "~/toolbox",
   "toolbox",
   "Java",
   "Spring Boot",
+  "Python",
   "PostgreSQL",
   "Docker",
   "React",
   "JavaScript",
-  "HTML",
   "CSS",
 ];
 
@@ -55,8 +55,8 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   });
   const introWindow = page.getByRole("img", {
     name:
-      "hivvan.dev. I BUILD BACKEND SYSTEMS WITH JAVA, " +
-      "SPRING BOOT AND POSTGRESQL.",
+      "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
+      "DATA INTEGRITY. EXPLICIT STATE.",
   });
   const toolbox = page.getByRole("group", {
     name: "Technology toolbox",
@@ -86,7 +86,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   await expect(hero).toHaveCSS("background-color", "rgb(220, 81, 11)");
   await expect(heroRole).not.toHaveAttribute("aria-label");
   await expect(
-    page.getByText("Java Backend Developer", { exact: true }),
+    page.getByText("Backend Software Developer", { exact: true }),
   ).toHaveClass("visually-hidden");
   await expect(heroName).toHaveAttribute("aria-describedby", "home-role");
   await expect(
@@ -96,7 +96,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     const roleText = await roleLines.allTextContents();
 
     return roleText.map((text) => text.trim());
-  }).toEqual(["JAVA", "BACKEND", "DEVELOPER"]);
+  }).toEqual(["BACKEND", "SOFTWARE", "DEVELOPER"]);
   await expect(heroRole).toHaveCSS("color", "rgb(0, 0, 0)");
   await expect(heroRole).toHaveCSS("font-weight", "900");
   await expect(heroName).toHaveCSS("color", "rgb(36, 128, 5)");
@@ -175,11 +175,11 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   await expect(technologyFiles).toHaveText([
     "Java",
     "Spring Boot",
+    "Python",
     "PostgreSQL",
     "Docker",
     "React",
     "JavaScript",
-    "HTML",
     "CSS",
   ]);
   expect(
@@ -252,7 +252,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   expect(introWindowBox.width).toBeLessThanOrEqual(512);
 
   const nameBox = await heroName.boundingBox();
-  const javaBox = await page
+  const backendBox = await page
     .locator(".hero-role-line")
     .first()
     .boundingBox();
@@ -261,7 +261,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     .nth(2)
     .boundingBox();
 
-  if (!nameBox || !javaBox || !developerBox) {
+  if (!nameBox || !backendBox || !developerBox) {
     throw new Error("Hero title composition is not measurable.");
   }
 
@@ -276,18 +276,18 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   const nameBottom = nameBox.y + nameBox.height;
   const developerBottom = developerBox.y + developerBox.height;
   const verticalOverlap = developerBottom - nameBox.y;
-  const nameIndent = nameBox.x - javaBox.x;
-  const averageJavaCharacterWidth = javaBox.width / 4;
-  const javaOffset = javaBox.y - heroBox.y;
+  const nameIndent = nameBox.x - backendBox.x;
+  const averageBackendCharacterWidth = backendBox.width / 7;
+  const backendOffset = backendBox.y - heroBox.y;
 
   expect(new Set(roleLinePositions.map(Math.round)).size).toBe(1);
-  expect(javaOffset).toBeGreaterThan(heroBox.height * 0.24);
-  expect(javaOffset).toBeLessThan(heroBox.height * 0.29);
+  expect(backendOffset).toBeGreaterThan(heroBox.height * 0.24);
+  expect(backendOffset).toBeLessThan(heroBox.height * 0.29);
   expect(nameIndent).toBeGreaterThan(
-    averageJavaCharacterWidth * 0.5,
+    averageBackendCharacterWidth * 0.5,
   );
   expect(nameIndent).toBeLessThan(
-    averageJavaCharacterWidth * 1.5,
+    averageBackendCharacterWidth * 1.5,
   );
   expect(verticalOverlap).toBeGreaterThan(nameBox.height * 0.42);
   expect(verticalOverlap).toBeLessThan(nameBox.height * 0.58);
@@ -545,7 +545,7 @@ test("keeps the server-rendered home meaningful", async ({ request }) => {
 
   expect(response.status()).toBe(200);
   expect(html).toContain("Héctor V.");
-  expect(html).toContain("Java Backend Developer");
+  expect(html).toContain("Backend Software Developer");
   expect(html).toContain(">Lens</h3>");
   expect(html).toContain(">Tracer</h3>");
   expect(imagePreloads).toHaveLength(0);
@@ -577,7 +577,7 @@ test("keeps the hero readable when reduced motion is requested", async ({
   await expect(projectBars).toHaveCount(2);
   expect(
     (await roleLines.allTextContents()).map((text) => text.trim()),
-  ).toEqual(["JAVA", "BACKEND", "DEVELOPER"]);
+  ).toEqual(["BACKEND", "SOFTWARE", "DEVELOPER"]);
   expect(
     (await secondaryText.allTextContents()).map((text) => text.trim()),
   ).toEqual(expectedSecondaryHeroText);

@@ -114,11 +114,11 @@ test("serves public metadata and project assets", async ({ request }) => {
     "/projects/lens/dashboard.png",
     "/technologies/java.svg",
     "/technologies/spring-boot.svg",
+    "/technologies/python.svg",
     "/technologies/postgresql.svg",
     "/technologies/docker.svg",
     "/technologies/react.svg",
     "/technologies/javascript.svg",
-    "/technologies/html5.svg",
     "/technologies/css3.svg",
   ];
 

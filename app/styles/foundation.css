@@ -189,7 +189,9 @@ a:focus-visible {
 .hero-actions a {
   display: inline-flex;
   align-items: center;
+  border-bottom: 1px solid var(--line-strong);
   min-height: 30px;
+  padding-bottom: 0.18rem;
 }
 
 .hero-actions a,
@@ -198,9 +200,4 @@ a:focus-visible {
     color 180ms ease,
     opacity 180ms ease,
     text-shadow 180ms ease;
-}
-
-.hero-actions a {
-  border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 0.18rem;
 }

@@ -54,8 +54,8 @@ export const homeHero = {
   eyebrow: siteMeta.domain,
   title: "Héctor V.",
   introduction: [
-    "I BUILD BACKEND SYSTEMS WITH JAVA,",
-    "SPRING BOOT AND POSTGRESQL.",
+    "BACKEND SYSTEMS WITH JAVA AND PYTHON.",
+    "DATA INTEGRITY. EXPLICIT STATE.",
   ] as const,
   toolbox: {
     title: "~/toolbox",
@@ -67,6 +67,10 @@ export const homeHero = {
       {
         name: "Spring Boot",
         icon: "/technologies/spring-boot.svg",
+      },
+      {
+        name: "Python",
+        icon: "/technologies/python.svg",
       },
       {
         name: "PostgreSQL",
@@ -83,10 +87,6 @@ export const homeHero = {
       {
         name: "JavaScript",
         icon: "/technologies/javascript.svg",
-      },
-      {
-        name: "HTML",
-        icon: "/technologies/html5.svg",
       },
       {
         name: "CSS",

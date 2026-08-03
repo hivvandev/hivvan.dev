@@ -3,11 +3,11 @@
 Technology icons under `public/technologies/` are stored locally and used as
 monochrome CSS masks.
 
-- `java.svg` comes from the Devicon project and is covered by the MIT license
-  in `docs/licenses/DEVICON-LICENSE.txt`.
-- `css3.svg`, `docker.svg`, `html5.svg`, `javascript.svg`, `postgresql.svg`,
-  `react.svg`, and `spring-boot.svg` come from Simple Icons and are covered by
-  the CC0 license in `docs/licenses/SIMPLE-ICONS-LICENSE.md`.
+- `java.svg` and `python.svg` come from the Devicon project and are covered by
+  the MIT license in `docs/licenses/DEVICON-LICENSE.txt`.
+- `css3.svg`, `docker.svg`, `javascript.svg`, `postgresql.svg`, `react.svg`,
+  and `spring-boot.svg` come from Simple Icons and are covered by the CC0
+  license in `docs/licenses/SIMPLE-ICONS-LICENSE.md`.
 
 Product names and logos remain trademarks of their respective owners.
 

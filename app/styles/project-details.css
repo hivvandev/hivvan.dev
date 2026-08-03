@@ -194,7 +194,6 @@
     grid-template-rows: minmax(2.5rem, auto) minmax(0, 1fr);
     min-height: var(--project-technical-detail-height);
   }
-
 }
 
 .project-technical-detail h4 {

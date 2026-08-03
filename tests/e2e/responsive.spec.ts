@@ -212,20 +212,23 @@ test.describe("hero layout across desktop viewports", () => {
       });
       const hero = page.locator(".personal-hero");
       const roleLines = page.locator(".hero-role-line");
-      const javaLine = roleLines.first();
+      const backendLine = roleLines.first();
       const heroActions = page.getByRole("navigation", {
         name: "Primary portfolio actions",
       });
       const introWindow = page.getByRole("img", {
         name:
-          "hivvan.dev. I BUILD BACKEND SYSTEMS WITH JAVA, " +
-          "SPRING BOOT AND POSTGRESQL.",
+          "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
+          "DATA INTEGRITY. EXPLICIT STATE.",
       });
       const heroRectangle = await measureElement(hero, "Hero");
       const nameRectangle = await measureElement(heroName, "Hero name");
       const toolboxRectangle = await measureElement(toolbox, "Technology toolbox");
       const introRectangle = await measureElement(introWindow, "Hero intro");
-      const javaRectangle = await measureElement(javaLine, "Java role line");
+      const backendRectangle = await measureElement(
+        backendLine,
+        "Backend role line",
+      );
       const nameCoveredAreaRatio = measureCoveredAreaRatio(
         nameRectangle,
         toolboxRectangle,
@@ -249,7 +252,7 @@ test.describe("hero layout across desktop viewports", () => {
         heroFitsInitialViewport:
           heroRectangle.y + heroRectangle.height <= viewport.height + 1,
         introDoesNotCoverRole:
-          measureCoveredAreaRatio(javaRectangle, introRectangle) <= 0.01,
+          measureCoveredAreaRatio(backendRectangle, introRectangle) <= 0.01,
         introIsUnclipped:
           (await measureAncestorVisibleAreaRatio(introWindow)) >= 0.99,
         nameCoveredAreaIsAcceptable: nameCoveredAreaRatio <= 0.01,
@@ -306,8 +309,8 @@ test.describe("mobile hero composition", () => {
       const topbar = page.locator(".hero-topbar");
       const introWindow = page.getByRole("img", {
         name:
-          "hivvan.dev. I BUILD BACKEND SYSTEMS WITH JAVA, " +
-          "SPRING BOOT AND POSTGRESQL.",
+          "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
+          "DATA INTEGRITY. EXPLICIT STATE.",
       });
       const introLabel = page.locator(".hero-intro-label");
       const introDomain = page.locator(".hero-intro-domain");
@@ -322,8 +325,8 @@ test.describe("mobile hero composition", () => {
       const emailOutput = page.locator(".hero-action-output").first();
       const roleDisplay = page.locator(".hero-role-display");
       const roleLines = page.locator(".hero-role-line");
-      const javaLine = roleLines.first();
-      const backendLine = roleLines.nth(1);
+      const backendLine = roleLines.first();
+      const softwareLine = roleLines.nth(1);
       const developerLine = roleLines.nth(2);
       const heroName = page.getByRole("heading", {
         level: 1,
@@ -371,10 +374,13 @@ test.describe("mobile hero composition", () => {
         roleDisplay,
         "Hero role",
       );
-      const javaRectangle = await measureElement(javaLine, "Java role line");
       const backendRectangle = await measureElement(
         backendLine,
         "Backend role line",
+      );
+      const softwareRectangle = await measureElement(
+        softwareLine,
+        "Software role line",
       );
       const developerRectangle = await measureElement(
         developerLine,
@@ -430,7 +436,7 @@ test.describe("mobile hero composition", () => {
       const actionsBottom =
         emailOutputRectangle.y + emailOutputRectangle.height;
       const introToRoleGap =
-        javaRectangle.y -
+        backendRectangle.y -
         (introRectangle.y + introRectangle.height);
       const toolboxBottom =
         toolboxRectangle.y + toolboxRectangle.height;
@@ -530,7 +536,7 @@ test.describe("mobile hero composition", () => {
             (introRectangle.x + introRectangle.width) >=
             4,
         introDoesNotCoverRole:
-          [javaRectangle, backendRectangle, developerRectangle].every(
+          [backendRectangle, softwareRectangle, developerRectangle].every(
             (roleRectangle) =>
               measureCoveredAreaRatio(
                 roleRectangle,
@@ -558,7 +564,7 @@ test.describe("mobile hero composition", () => {
           developerRectangle.width >= viewport.width * 0.9 &&
           developerRectangle.width <= viewport.width * 0.94,
         roleStartsBelowTopbar:
-          javaRectangle.y >= topbarRectangle.y + topbarRectangle.height,
+          backendRectangle.y >= topbarRectangle.y + topbarRectangle.height,
         roleFollowsIntro:
           introToRoleGap >= 8 &&
           introToRoleGap <=
@@ -716,8 +722,8 @@ test.describe("text resize", () => {
       });
       const introWindow = page.getByRole("img", {
         name:
-          "hivvan.dev. I BUILD BACKEND SYSTEMS WITH JAVA, " +
-          "SPRING BOOT AND POSTGRESQL.",
+          "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
+          "DATA INTEGRITY. EXPLICIT STATE.",
       });
       const toolbox = page.getByRole("group", {
         name: "Technology toolbox",
