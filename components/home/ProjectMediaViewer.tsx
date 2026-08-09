@@ -9,6 +9,7 @@ import { createMotionScope } from "./animation";
 import { ProjectMediaWindowFrame } from "./ProjectMediaWindowFrame";
 
 type ProjectMediaViewerProps = {
+  previewFit?: "contain" | "cover";
   projectMedia: ProjectMediaCollection;
   projectName: string;
 };
@@ -16,6 +17,7 @@ type ProjectMediaViewerProps = {
 type MediaTransitionDirection = "next" | "previous";
 
 export function ProjectMediaViewer({
+  previewFit = "contain",
   projectMedia,
   projectName,
 }: ProjectMediaViewerProps) {
@@ -31,6 +33,8 @@ export function ProjectMediaViewer({
   const activeMedia = projectMedia[activeMediaIndex];
   const canGoPrevious = activeMediaIndex > 0;
   const canGoNext = activeMediaIndex < mediaCount - 1;
+  // Keyed replacements may miss a new intersection event; selected images load immediately.
+  const activeMediaLoading = activeMediaIndex === 0 ? "lazy" : "eager";
   const openImageLabel =
     `Open ${projectName} ${activeMedia.label} screenshot in large view`;
 
@@ -212,6 +216,7 @@ export function ProjectMediaViewer({
           <button
             aria-label={openImageLabel}
             className="project-media-screen"
+            data-preview-fit={previewFit}
             onClick={openLightbox}
             ref={mediaScreenButtonRef}
             type="button"
@@ -226,6 +231,7 @@ export function ProjectMediaViewer({
                 alt={activeMedia.alt}
                 width={activeMedia.width}
                 height={activeMedia.height}
+                loading={activeMediaLoading}
                 quality={85}
                 sizes="(max-width: 980px) 86vw, 608px"
               />

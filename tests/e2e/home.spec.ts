@@ -43,6 +43,9 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     page.getByRole("heading", { level: 2, name: "PROJECTS" }),
   ).toBeVisible();
   await expect(
+    page.getByRole("heading", { level: 3, name: "Forge" }),
+  ).toBeVisible();
+  await expect(
     page.getByRole("heading", { level: 3, name: "Lens" }),
   ).toBeVisible();
   await expect(
@@ -200,6 +203,23 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     "Spring Boot",
     "PostgreSQL",
     "Flyway",
+    "React 19",
+    "Docker",
+  ]);
+  const forgeStack = page.getByLabel(
+    "Forge technologies: Python 3.14, FastAPI, PostgreSQL 18, " +
+      "SQLAlchemy 2, Alembic, React 19, Docker",
+  );
+
+  await expect(forgeStack).toBeVisible();
+  await expect(
+    forgeStack.locator(".project-technology-label"),
+  ).toHaveText([
+    "Python 3.14",
+    "FastAPI",
+    "PostgreSQL 18",
+    "SQLAlchemy 2",
+    "Alembic",
     "React 19",
     "Docker",
   ]);
@@ -369,6 +389,38 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   await expect(emailOutput).toHaveCSS("opacity", "1");
 
   expectNoBrowserIssues(issues);
+});
+
+test("shows one hero contact output when focus and hover differ", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const emailLink = page.getByRole("link", { name: "email", exact: true });
+  const githubLink = page.getByRole("link", {
+    name: "github",
+    exact: true,
+  });
+  const outputs = page.locator(".hero-action-output");
+  const emailOutput = outputs.first();
+  const githubOutput = outputs.nth(1);
+
+  await emailLink.focus();
+  await githubLink.hover();
+
+  await expect(emailOutput).toHaveCSS("opacity", "0");
+  await expect(emailOutput).toHaveCSS("visibility", "hidden");
+  await expect(githubOutput).toHaveCSS("opacity", "1");
+  await expect(githubOutput).toHaveCSS("visibility", "visible");
+
+  await githubLink.focus();
+  await emailLink.hover();
+
+  await expect(emailOutput).toHaveCSS("opacity", "1");
+  await expect(emailOutput).toHaveCSS("visibility", "visible");
+  await expect(githubOutput).toHaveCSS("opacity", "0");
+  await expect(githubOutput).toHaveCSS("visibility", "hidden");
 });
 
 test("keeps the contact label static and the email link interactive", async ({
@@ -546,8 +598,15 @@ test("keeps the server-rendered home meaningful", async ({ request }) => {
   expect(response.status()).toBe(200);
   expect(html).toContain("Héctor V.");
   expect(html).toContain("Backend Software Developer");
+  expect(html).toContain(">Forge</h3>");
   expect(html).toContain(">Lens</h3>");
   expect(html).toContain(">Tracer</h3>");
+  expect(html.indexOf(">Forge</h3>")).toBeLessThan(
+    html.indexOf(">Lens</h3>"),
+  );
+  expect(html.indexOf(">Lens</h3>")).toBeLessThan(
+    html.indexOf(">Tracer</h3>"),
+  );
   expect(imagePreloads).toHaveLength(0);
   expect(fontPreloads).toHaveLength(3);
 });
@@ -574,7 +633,7 @@ test("keeps the hero readable when reduced motion is requested", async ({
   await expect(roleLines).toHaveCount(3);
   await expect(projectsTitleCharacters).toHaveCount(8);
   await expect(secondaryText).toHaveCount(expectedSecondaryHeroText.length);
-  await expect(projectBars).toHaveCount(2);
+  await expect(projectBars).toHaveCount(3);
   expect(
     (await roleLines.allTextContents()).map((text) => text.trim()),
   ).toEqual(["BACKEND", "SOFTWARE", "DEVELOPER"]);

@@ -15,6 +15,7 @@ export function PortfolioProjectFeature({
     <article
       className="project-entry"
       data-media-position={project.mediaPosition}
+      data-project-entry={project.name.toLowerCase()}
     >
       <div className="project-editorial-layout">
         <header
@@ -33,6 +34,7 @@ export function PortfolioProjectFeature({
         </header>
 
         <ProjectMediaViewer
+          previewFit={project.mediaPreviewFit}
           projectMedia={project.projectMedia}
           projectName={project.name}
         />

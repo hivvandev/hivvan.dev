@@ -144,6 +144,17 @@
   pointer-events: none;
 }
 
+.project-media-screen[data-preview-fit="cover"]
+  .project-media-transition img {
+  object-fit: cover;
+}
+
+.project-entry[data-project-entry="forge"]
+  .project-media-screen[data-preview-fit="cover"]
+  .project-media-transition img {
+  object-position: center top;
+}
+
 .project-media-controls {
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;

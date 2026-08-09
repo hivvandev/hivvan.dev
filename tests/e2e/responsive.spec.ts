@@ -127,7 +127,7 @@ async function measureProjectMediaSilhouette(project: Locator) {
 
 async function measureTechnologySegments(
   page: Page,
-  projectName: "lens" | "tracer",
+  projectName: "forge" | "lens" | "tracer",
 ): Promise<TechnologySegmentGeometry[]> {
   return page
     .locator(
@@ -932,6 +932,50 @@ test.describe("text resize", () => {
   }
 });
 
+test("keeps every Forge technical summary readable at 200%", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await setRootTextScale(page, 2);
+
+  const forgeProject = page.locator(".project-entry").filter({
+    has: page.getByRole("heading", { level: 3, name: "Forge" }),
+  });
+  const technicalSummary = forgeProject.locator(
+    ".project-technical-detail h4",
+  );
+  const topicSummaries = [
+    ["Versioning", "Every execution uses a fixed pipeline version."],
+    ["Ownership", "Only the current worker can advance an execution."],
+    ["Retry", "Retries survive worker replacement."],
+    ["Recovery", "Receipts show whether a batch was committed."],
+    ["Crash demo", "The bundled demo verifies the recovery path."],
+  ] as const;
+
+  for (const [label, summary] of topicSummaries) {
+    await forgeProject.getByRole("tab", { name: label }).click();
+    await expect(technicalSummary).toHaveText(summary);
+
+    const dimensions = await technicalSummary.evaluate((element) => ({
+      clientHeight: element.clientHeight,
+      clientWidth: element.clientWidth,
+      scrollHeight: element.scrollHeight,
+      scrollWidth: element.scrollWidth,
+    }));
+
+    expect(
+      dimensions.scrollWidth,
+      `${label} should fit horizontally at 200%.`,
+    ).toBeLessThanOrEqual(dimensions.clientWidth);
+    expect(
+      dimensions.scrollHeight - dimensions.clientHeight,
+      `${label} should fit vertically at 200%.`,
+    ).toBeLessThanOrEqual(2);
+  }
+});
+
 test("keeps the Lens status above its wrapped desktop title", async ({
   page,
 }) => {
@@ -1189,7 +1233,7 @@ test("keeps the signal band behind every mobile technical topic", async ({
     await page.setViewportSize(viewport);
     await page.goto("/");
 
-    for (const projectName of ["Lens", "Tracer"]) {
+    for (const projectName of ["Forge", "Lens", "Tracer"]) {
       const project = page.locator(".project-entry").filter({
         has: page.getByRole("heading", {
           level: 3,
@@ -1284,8 +1328,18 @@ test("centers the mobile project technology matrices", async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
 
+    const forgeSegments = await measureTechnologySegments(page, "forge");
     const lensSegments = await measureTechnologySegments(page, "lens");
     const tracerSegments = await measureTechnologySegments(page, "tracer");
+    const [
+      forgePython,
+      forgeFastApi,
+      forgePostgresql,
+      forgeSqlAlchemy,
+      forgeAlembic,
+      forgeReact,
+      forgeDocker,
+    ] = forgeSegments;
     const [
       lensJava,
       lensSpring,
@@ -1303,8 +1357,12 @@ test("centers the mobile project technology matrices", async ({ page }) => {
       tracerThymeleaf,
       tracerJpackage,
     ] = tracerSegments;
+    const forgeWidths = forgeSegments.map(({ width }) => width);
     const lensWidths = lensSegments.map(({ width }) => width);
     const tracerWidths = tracerSegments.map(({ width }) => width);
+    const forgeClipPath = await page
+      .locator('[data-project="forge"]')
+      .evaluate((element) => getComputedStyle(element).clipPath);
     const lensClipPath = await page
       .locator('[data-project="lens"]')
       .evaluate((element) => getComputedStyle(element).clipPath);
@@ -1312,12 +1370,28 @@ test("centers the mobile project technology matrices", async ({ page }) => {
       .locator('[data-project="tracer"]')
       .evaluate((element) => getComputedStyle(element).clipPath);
 
+    expect(forgeSegments).toHaveLength(7);
     expect(lensSegments).toHaveLength(6);
     expect(tracerSegments).toHaveLength(7);
+    expect(Math.max(...forgeWidths) - Math.min(...forgeWidths)).toBeLessThanOrEqual(1);
     expect(Math.max(...lensWidths) - Math.min(...lensWidths)).toBeLessThanOrEqual(1);
     expect(Math.max(...tracerWidths) - Math.min(...tracerWidths)).toBeLessThanOrEqual(1);
+    expect(forgeSegments.every(({ labelFits }) => labelFits)).toBe(true);
     expect(lensSegments.every(({ labelFits }) => labelFits)).toBe(true);
     expect(tracerSegments.every(({ labelFits }) => labelFits)).toBe(true);
+
+    expect(Math.abs(forgePython.left - forgeSqlAlchemy.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(forgeFastApi.left - forgeAlembic.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(forgePostgresql.left - forgeReact.left)).toBeLessThanOrEqual(1);
+    expect(forgeFastApi.top).toBe(forgePython.top);
+    expect(forgePostgresql.top).toBe(forgePython.top);
+    expect(forgeSqlAlchemy.top).toBeGreaterThanOrEqual(forgePython.bottom);
+    expect(forgeAlembic.top).toBe(forgeSqlAlchemy.top);
+    expect(forgeReact.top).toBe(forgeSqlAlchemy.top);
+    expect(forgeSqlAlchemy.top - forgePython.bottom).toBeCloseTo(2, 2);
+    expect(forgeDocker.top).toBe(forgePython.top);
+    expect(Math.abs(forgeDocker.bottom - forgeSqlAlchemy.bottom)).toBeLessThanOrEqual(1);
+    expect(forgeDocker.left).toBeGreaterThan(forgePostgresql.left);
 
     expect(Math.abs(lensJava.left - lensReact.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(lensSpring.left - lensDocker.left)).toBeLessThanOrEqual(1);
@@ -1340,6 +1414,7 @@ test("centers the mobile project technology matrices", async ({ page }) => {
     expect(tracerJdbc.left).toBeGreaterThan(tracerSqlite.left);
     expect(tracerJdbc.labelLineCount).toBe(2);
 
+    expect(forgeClipPath).not.toBe("none");
     expect(lensClipPath).not.toBe("none");
     expect(tracerClipPath).not.toBe("none");
   }

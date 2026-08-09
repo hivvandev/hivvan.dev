@@ -33,6 +33,7 @@ export type TechnologyFile = {
 };
 
 type ProjectMediaPosition = "left" | "right";
+type ProjectMediaPreviewFit = "contain" | "cover";
 
 export type ProjectSummary = {
   layout: "stacked" | "wrapped";
@@ -47,6 +48,7 @@ export type PortfolioProject = {
   technologies: readonly string[];
   projectMedia: ProjectMediaCollection;
   mediaPosition: ProjectMediaPosition;
+  mediaPreviewFit?: ProjectMediaPreviewFit;
   technicalTopics: readonly ProjectTechnicalTopic[];
 };
 
@@ -113,6 +115,121 @@ export const projectsSection = {
   title: "PROJECTS",
   projects: [
     {
+      name: "Forge",
+      status: "Active Development",
+      summary: {
+        layout: "stacked",
+        body:
+          "Forge is a local-first execution engine for declarative data " +
+          "pipelines. It reads bounded CSV files and cursor-paginated REST " +
+          "APIs, processes records in batches, and writes them to PostgreSQL. " +
+          "Pipeline versions are immutable, while execution state, " +
+          "checkpoints, and batch receipts are stored durably. If a worker " +
+          "stops after PostgreSQL commits a batch but before the control " +
+          "checkpoint advances, the next worker reconciles the stored receipt " +
+          "before continuing.",
+      },
+      technologies: [
+        "Python 3.14",
+        "FastAPI",
+        "PostgreSQL 18",
+        "SQLAlchemy 2",
+        "Alembic",
+        "React 19",
+        "Docker",
+      ],
+      projectMedia: [
+        {
+          src: "/projects/forge/recovery-proof.png",
+          label: "Recovery proof",
+          alt:
+            "Forge execution detail showing 10,000 records processed, one " +
+            "retry, one worker recovery and verified crash-recovery evidence.",
+          width: 3024,
+          height: 1964,
+        },
+        {
+          src: "/projects/forge/key-activity.png",
+          label: "Activity",
+          alt:
+            "Forge execution activity showing HTTP 429 retry, worker crash, " +
+            "lease reclaim, receipt match and completion in stored order.",
+          width: 3024,
+          height: 1964,
+        },
+        {
+          src: "/projects/forge/pipeline-detail.png",
+          label: "Pipeline",
+          alt:
+            "Forge pipeline detail with an immutable version checksum, REST " +
+            "source, five stages, PostgreSQL destination and normalized " +
+            "manifest.",
+          width: 3024,
+          height: 1964,
+        },
+        {
+          src: "/projects/forge/overview.png",
+          label: "Overview",
+          alt:
+            "Forge operations overview with published pipelines and recent " +
+            "execution outcomes.",
+          width: 3024,
+          height: 1964,
+        },
+      ] satisfies ProjectMediaCollection,
+      mediaPosition: "right",
+      mediaPreviewFit: "cover",
+      technicalTopics: [
+        {
+          id: "manifests",
+          label: "Versioning",
+          summary: "Every execution uses a fixed pipeline version.",
+          body:
+            "Forge validates each manifest before publication and stores it " +
+            "as an immutable version with a checksum. Each execution " +
+            "therefore runs from the exact definition it was created with.",
+        },
+        {
+          id: "ownership",
+          label: "Ownership",
+          summary: "Only the current worker can advance an execution.",
+          body:
+            "Workers claim queued executions through a database lease. If a " +
+            "lease expires, another worker can take over, while a new lease " +
+            "generation prevents the previous worker from updating state.",
+        },
+        {
+          id: "retry",
+          label: "Retry",
+          summary: "Retries survive worker replacement.",
+          body:
+            "Transient source and PostgreSQL failures have a fixed budget of " +
+            "three attempts. Forge stores the current attempt and retry " +
+            "deadline, so a replacement worker continues the same budget.",
+        },
+        {
+          id: "recovery",
+          label: "Recovery",
+          summary: "Receipts show whether a batch was committed.",
+          body:
+            "Forge records each batch before writing and commits its " +
+            "PostgreSQL rows with a matching receipt. After a crash, the next " +
+            "worker checks that receipt before advancing the checkpoint or " +
+            "repeating the batch.",
+        },
+        {
+          id: "evidence",
+          label: "Crash demo",
+          summary: "The bundled demo verifies the recovery path.",
+          body:
+            "It stops a worker after PostgreSQL commits a batch but before " +
+            "Forge advances its checkpoint. The replacement finds the " +
+            "receipt, completes the execution and verifies that no duplicate " +
+            "business keys were written.",
+        },
+      ] satisfies ProjectTechnicalTopic[],
+    },
+    {
       name: "Lens",
       status: "Active Development",
       summary: {
@@ -166,7 +283,7 @@ export const projectsSection = {
           height: 1964,
         },
       ] satisfies ProjectMediaCollection,
-      mediaPosition: "right",
+      mediaPosition: "left",
       technicalTopics: [
         {
           id: "scoring",
@@ -283,7 +400,7 @@ export const projectsSection = {
           height: 1964,
         },
       ] satisfies ProjectMediaCollection,
-      mediaPosition: "left",
+      mediaPosition: "right",
       technicalTopics: [
         {
           id: "local-first",

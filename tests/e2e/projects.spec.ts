@@ -5,6 +5,179 @@ import {
   watchBrowserIssues,
 } from "./browserIssues";
 
+test("renders Forge as the leading project", async ({ page }) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const projects = page.locator(".project-entry");
+  const forgeProject = projectByName(page, "Forge");
+  const heading = forgeProject.getByRole("heading", {
+    level: 3,
+    name: "Forge",
+  });
+  const editorialHeading = forgeProject.locator(
+    ".project-editorial-heading",
+  );
+  const mediaGroup = forgeProject.getByRole("group", {
+    name: "Forge screenshots",
+  });
+  const mediaWindow = mediaGroup.locator(".project-media-window");
+  const previewButton = mediaGroup.locator(".project-media-screen");
+  const previewImage = previewButton.locator("img");
+  const summary = forgeProject.locator(".project-editorial-summary");
+  const status = forgeProject.locator(".project-status");
+  const technicalTabs = forgeProject.getByRole("tab");
+  const technicalReadout = forgeProject.getByRole("tabpanel");
+  const technologyLabels = forgeProject.locator(
+    ".project-technology-label",
+  );
+
+  await expect(projects.first()).toContainText("Forge");
+  await expect(forgeProject).toHaveAttribute(
+    "data-project-entry",
+    "forge",
+  );
+  await expect(
+    forgeProject.getByText("Active Development", { exact: true }),
+  ).toBeVisible();
+  await expect(forgeProject.locator(".project-summary")).toContainText(
+    "local-first execution engine for declarative data pipelines",
+  );
+  await expect(mediaGroup.locator(".project-media-name")).toHaveText(
+    "Recovery proof",
+  );
+  await expect(previewButton).toHaveAttribute("data-preview-fit", "cover");
+  await expect(previewImage).toHaveCSS("object-fit", "cover");
+  await expect(previewImage).toHaveCSS("object-position", "50% 0%");
+  await expect(summary).toHaveCSS("text-align", "left");
+  await expectImageLoaded(previewImage);
+
+  const nextScreenshot = mediaGroup.getByRole("button", {
+    name: "Next screenshot",
+  });
+
+  for (const mediaName of ["Activity", "Pipeline", "Overview"]) {
+    await nextScreenshot.click();
+    await expect(mediaGroup.locator(".project-media-name")).toHaveText(
+      mediaName,
+    );
+    await expectImageLoaded(previewButton.locator("img"));
+  }
+
+  await expect(mediaGroup.locator(".project-media-index")).toContainText(
+    "04 / 04",
+  );
+  await expect(nextScreenshot).toBeDisabled();
+  await expect(technicalTabs).toHaveCount(5);
+  await expect(
+    forgeProject.getByRole("tab", { name: "Versioning" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(technicalReadout).toContainText(
+    "Every execution uses a fixed pipeline version",
+  );
+  await expect(technologyLabels).toHaveText([
+    "Python 3.14",
+    "FastAPI",
+    "PostgreSQL 18",
+    "SQLAlchemy 2",
+    "Alembic",
+    "React 19",
+    "Docker",
+  ]);
+
+  const topicExpectations = [
+    {
+      label: "Versioning",
+      summary: "Every execution uses a fixed pipeline version",
+      detail: "immutable version with a checksum",
+    },
+    {
+      label: "Ownership",
+      summary: "Only the current worker can advance an execution",
+      detail: "new lease generation",
+    },
+    {
+      label: "Retry",
+      summary: "Retries survive worker replacement",
+      detail: "fixed budget of three attempts",
+    },
+    {
+      label: "Recovery",
+      summary: "Receipts show whether a batch was committed",
+      detail: "advancing the checkpoint or repeating the batch",
+    },
+    {
+      label: "Crash demo",
+      summary: "bundled demo verifies the recovery path",
+      detail: "no duplicate business keys were written",
+    },
+  ];
+
+  for (const topic of topicExpectations) {
+    await forgeProject.getByRole("tab", { name: topic.label }).click();
+    await expect(technicalReadout).toContainText(topic.summary);
+    await expect(technicalReadout).toContainText(topic.detail);
+  }
+
+  const mediaBox = await mediaWindow.boundingBox();
+  const headingBox = await heading.boundingBox();
+  const statusBox = await status.boundingBox();
+  const summaryBox = await summary.boundingBox();
+  const editorialHeadingBox = await editorialHeading.boundingBox();
+  const summaryFontSize = Number.parseFloat(
+    await summary.evaluate((element) => getComputedStyle(element).fontSize),
+  );
+
+  if (
+    !mediaBox ||
+    !headingBox ||
+    !statusBox ||
+    !summaryBox ||
+    !editorialHeadingBox
+  ) {
+    throw new Error("Forge project orientation is not measurable.");
+  }
+
+  expect(mediaBox.x).toBeGreaterThan(headingBox.x);
+  expect(mediaBox.y).toBeGreaterThanOrEqual(headingBox.y);
+  expect(mediaBox.y - headingBox.y).toBeGreaterThanOrEqual(28);
+  expect(mediaBox.y - headingBox.y).toBeLessThanOrEqual(36);
+  expect(statusBox.y + statusBox.height).toBeLessThanOrEqual(headingBox.y);
+  expect(
+    headingBox.y - (statusBox.y + statusBox.height),
+  ).toBeLessThanOrEqual(8);
+  expect(summaryBox.y - (headingBox.y + headingBox.height)).toBeGreaterThanOrEqual(
+    20,
+  );
+  expect(summaryBox.y - (headingBox.y + headingBox.height)).toBeLessThanOrEqual(
+    28,
+  );
+  expect(summaryFontSize).toBeLessThanOrEqual(21);
+  expect(
+    Math.abs(
+      editorialHeadingBox.y + editorialHeadingBox.height -
+        (mediaBox.y + mediaBox.height),
+    ),
+  ).toBeLessThanOrEqual(48);
+
+  await previewButton.click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Forge screenshot viewer",
+  });
+  const lightboxImage = dialog.locator(".project-lightbox-image-wrap img");
+
+  await expect(dialog).toBeVisible();
+  await expect(lightboxImage).toHaveCSS("object-fit", "contain");
+  await expectImageLoaded(lightboxImage);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  expectNoBrowserIssues(issues);
+});
+
 test("renders and operates the Tracer project", async ({
   page,
 }) => {
@@ -48,7 +221,7 @@ test("renders and operates the Tracer project", async ({
     throw new Error("Tracer project orientation is not measurable.");
   }
 
-  expect(mediaBox.x).toBeLessThan(headingBox.x);
+  expect(mediaBox.x).toBeGreaterThan(headingBox.x);
 
   await localFirstTab.focus();
   await localFirstTab.press("ArrowRight");
@@ -95,7 +268,11 @@ test("keeps each project summary in its intended editorial flow", async ({
 
   const lensProject = projectByName(page, "Lens");
   const tracerProject = projectByName(page, "Tracer");
+  const forgeProject = projectByName(page, "Forge");
 
+  await expect(
+    forgeProject.getByText("Active Development", { exact: true }),
+  ).toBeVisible();
   await expect(
     lensProject.getByText("Active Development", { exact: true }),
   ).toBeVisible();
@@ -147,13 +324,14 @@ test("keeps each project summary in its intended editorial flow", async ({
   expectNoBrowserIssues(issues);
 });
 
-test("exposes the same project capabilities for Lens and Tracer", async ({
+test("exposes the same project capabilities across the portfolio", async ({
   page,
 }) => {
   const issues = watchBrowserIssues(page);
 
   await page.goto("/");
 
+  const forgeProject = projectByName(page, "Forge");
   const lensProject = projectByName(page, "Lens");
   const tracerProject = projectByName(page, "Tracer");
 
@@ -163,6 +341,9 @@ test("exposes the same project capabilities for Lens and Tracer", async ({
   );
   const tracerStack = tracerProject.locator(".project-technology-bar");
 
+  await expect(
+    forgeProject.locator(".project-technical-tab-number"),
+  ).toHaveCount(5);
   await expect(lensTechnicalNumbers).toHaveCount(5);
   await expect(lensTechnicalNumbers.first()).toHaveText("01");
 
@@ -239,13 +420,20 @@ test("exposes the same project capabilities for Lens and Tracer", async ({
   ).toHaveCount(1);
   await expect(
     lensProject.locator(".project-media-window-frame"),
-  ).toHaveCSS("transform", "none");
-  await expect(
-    tracerProject.locator(".project-media-window-frame"),
   ).toHaveCSS(
     "transform",
     "matrix(-1, 0, 0, 1, 0, 0)",
   );
+  await expect(
+    tracerProject.locator(".project-media-window-frame"),
+  ).toHaveCSS("transform", "none");
+  await expect(
+    forgeProject.locator(".project-media-window-frame"),
+  ).toHaveCSS("transform", "none");
+  const forgeTitle = forgeProject.getByRole("heading", {
+    level: 3,
+    name: "Forge",
+  });
   const lensTitle = lensProject.getByRole("heading", {
     level: 3,
     name: "Lens",
@@ -273,12 +461,17 @@ test("exposes the same project capabilities for Lens and Tracer", async ({
   await expect(lensTitle).toHaveCSS("font-weight", "800");
   await expect(lensTitle).toHaveCSS(
     "text-shadow",
-    "rgb(13, 63, 5) -4px 4px 0px",
+    "rgb(13, 63, 5) 4px 4px 0px",
   );
   await expect(tracerTitle).toHaveCSS("color", "rgb(36, 128, 5)");
   await expect(tracerTitle).toHaveCSS(
     "text-shadow",
-    "rgb(13, 63, 5) 4px 4px 0px",
+    "rgb(13, 63, 5) -4px 4px 0px",
+  );
+  await expect(forgeTitle).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(forgeTitle).toHaveCSS(
+    "text-shadow",
+    "rgb(13, 63, 5) -4px 4px 0px",
   );
   expect(lensTitleScale).toBeCloseTo(1, 2);
   expect(
@@ -380,7 +573,7 @@ test("exposes the same project capabilities for Lens and Tracer", async ({
     throw new Error("Project panels are not measurable.");
   }
 
-  expect(lensMediaBox.x).toBeGreaterThan(lensHeadingBox.x);
+  expect(lensMediaBox.x).toBeLessThan(lensHeadingBox.x);
   expect(
     Math.abs(lensMediaBox.height - lensHeadingBox.height),
   ).toBeLessThanOrEqual(60);
@@ -393,7 +586,7 @@ test("exposes the same project capabilities for Lens and Tracer", async ({
 
   expect(contentToTechnicalGap).toBeGreaterThanOrEqual(30);
   expect(contentToTechnicalGap).toBeLessThanOrEqual(36);
-  expect(Math.abs(lensTechnicalBox.x - lensHeadingBox.x)).toBeLessThanOrEqual(
+  expect(Math.abs(lensTechnicalBox.x - lensMediaBox.x)).toBeLessThanOrEqual(
     1,
   );
   expect(lensTechnicalBox.width).toBeGreaterThan(lensMediaBox.width);
@@ -448,9 +641,9 @@ test("exposes the same project capabilities for Lens and Tracer", async ({
   );
   await expect(lensTechnicalBody).toHaveCSS("text-align", "justify");
   expect(lensStackBox.width).toBeGreaterThan(lensHeadingBox.width);
-  expect(tracerMediaBox.x).toBeLessThan(tracerHeadingBox.x);
+  expect(tracerMediaBox.x).toBeGreaterThan(tracerHeadingBox.x);
   expect(
-    Math.abs(tracerTechnicalBox.x - tracerMediaBox.x),
+    Math.abs(tracerTechnicalBox.x - tracerHeadingBox.x),
   ).toBeLessThanOrEqual(1);
   expect(tracerTechnicalBox.width).toBeGreaterThan(tracerMediaBox.width);
   expect(
@@ -1097,6 +1290,8 @@ async function settleLensSummaryAnimation(lensProject: Locator) {
 }
 
 async function expectImageLoaded(projectImage: Locator) {
+  await projectImage.scrollIntoViewIfNeeded();
+
   await expect
     .poll(() =>
       projectImage.evaluate((element) => {

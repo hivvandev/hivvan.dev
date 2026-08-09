@@ -212,6 +212,21 @@
     text-justify: inter-word;
   }
 
+  .project-entry[data-project-entry="forge"]
+    .project-editorial-summary {
+    text-align: left;
+    text-align-last: auto;
+  }
+
+  .project-entry[data-project-entry="forge"] .project-title-row h3,
+  .project-entry[data-project-entry="forge"] .project-status {
+    transform: translateY(-1.25rem);
+  }
+
+  .project-entry[data-project-entry="forge"] .project-media {
+    padding-top: clamp(var(--space-6), 2vw, var(--space-7));
+  }
+
   .project-entry .project-technical-index {
     margin-top: var(--space-4);
     margin-bottom: var(--space-4);
@@ -275,6 +290,13 @@
     margin-top: var(--space-1);
     padding-top: 0;
     line-height: 1.45;
+  }
+
+  .project-entry[data-project-entry="forge"]
+    .project-editorial-heading[data-summary-layout="stacked"]
+    .project-editorial-summary {
+    font-size: clamp(1.2rem, 1.4vw, 1.3rem);
+    line-height: 1.55;
   }
 }
 

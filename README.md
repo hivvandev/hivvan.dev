@@ -1,8 +1,8 @@
 # hivvan.dev
 
-Personal portfolio for Héctor Vargas. The site presents backend work through two
-projects, Lens and Tracer, using a deliberately editorial and technical visual
-system.
+Personal portfolio for Héctor Vargas. The site presents backend work through
+three projects, Forge, Lens, and Tracer, using a deliberately editorial and
+technical visual system.
 
 ## Runtime
 
@@ -52,10 +52,10 @@ docs/                Quality contracts and third-party asset records
 ```
 
 Static copy and project data belong in `lib/home.ts`. Site-wide identity and
-contact endpoints belong in `lib/site.ts`. `HomePage.tsx` composes page
-sections, while `PortfolioProjectFeature.tsx` owns the shared Lens and Tracer
-project structure. Client Components are limited to behavior that requires
-browser state or animation lifecycle management.
+contact endpoints belong in `lib/site.ts`. `HomePage.tsx` composes page sections,
+while `PortfolioProjectFeature.tsx` owns the shared project structure. Client
+Components are limited to behavior that requires browser state or animation
+lifecycle management.
 
 ## Deployment
 

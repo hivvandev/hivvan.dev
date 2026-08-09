@@ -498,8 +498,12 @@
   visibility: visible;
 }
 
+/* Pointer preview wins while an activated link retains focus. */
 .hero-action-links:has(.hero-action-item:hover) .hero-action-output,
-.hero-action-links:has(.hero-action-item:focus-within) .hero-action-output {
+.hero-action-links:not(:has(.hero-action-item:hover)):has(
+    .hero-action-item:focus-within
+  )
+  .hero-action-output {
   opacity: 0;
   visibility: hidden;
 }
@@ -507,7 +511,9 @@
 .hero-action-links:has(.hero-action-item:hover)
   .hero-action-item:hover
   .hero-action-output,
-.hero-action-links:has(.hero-action-item:focus-within)
+.hero-action-links:not(:has(.hero-action-item:hover)):has(
+    .hero-action-item:focus-within
+  )
   .hero-action-item:focus-within
   .hero-action-output {
   color: var(--foreground-hero);
