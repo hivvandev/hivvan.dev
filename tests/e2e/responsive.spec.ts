@@ -212,7 +212,7 @@ test.describe("hero layout across desktop viewports", () => {
       });
       const hero = page.locator(".personal-hero");
       const roleLines = page.locator(".hero-role-line");
-      const backendLine = roleLines.first();
+      const fullLine = roleLines.first();
       const heroActions = page.getByRole("navigation", {
         name: "Primary portfolio actions",
       });
@@ -225,9 +225,9 @@ test.describe("hero layout across desktop viewports", () => {
       const nameRectangle = await measureElement(heroName, "Hero name");
       const toolboxRectangle = await measureElement(toolbox, "Technology toolbox");
       const introRectangle = await measureElement(introWindow, "Hero intro");
-      const backendRectangle = await measureElement(
-        backendLine,
-        "Backend role line",
+      const fullRectangle = await measureElement(
+        fullLine,
+        "Full role line",
       );
       const nameCoveredAreaRatio = measureCoveredAreaRatio(
         nameRectangle,
@@ -252,7 +252,7 @@ test.describe("hero layout across desktop viewports", () => {
         heroFitsInitialViewport:
           heroRectangle.y + heroRectangle.height <= viewport.height + 1,
         introDoesNotCoverRole:
-          measureCoveredAreaRatio(backendRectangle, introRectangle) <= 0.01,
+          measureCoveredAreaRatio(fullRectangle, introRectangle) <= 0.01,
         introIsUnclipped:
           (await measureAncestorVisibleAreaRatio(introWindow)) >= 0.99,
         nameCoveredAreaIsAcceptable: nameCoveredAreaRatio <= 0.01,
@@ -325,8 +325,8 @@ test.describe("mobile hero composition", () => {
       const emailOutput = page.locator(".hero-action-output").first();
       const roleDisplay = page.locator(".hero-role-display");
       const roleLines = page.locator(".hero-role-line");
-      const backendLine = roleLines.first();
-      const softwareLine = roleLines.nth(1);
+      const fullLine = roleLines.first();
+      const stackLine = roleLines.nth(1);
       const developerLine = roleLines.nth(2);
       const heroName = page.getByRole("heading", {
         level: 1,
@@ -374,13 +374,13 @@ test.describe("mobile hero composition", () => {
         roleDisplay,
         "Hero role",
       );
-      const backendRectangle = await measureElement(
-        backendLine,
-        "Backend role line",
+      const fullRectangle = await measureElement(
+        fullLine,
+        "Full role line",
       );
-      const softwareRectangle = await measureElement(
-        softwareLine,
-        "Software role line",
+      const stackRectangle = await measureElement(
+        stackLine,
+        "Stack role line",
       );
       const developerRectangle = await measureElement(
         developerLine,
@@ -436,7 +436,7 @@ test.describe("mobile hero composition", () => {
       const actionsBottom =
         emailOutputRectangle.y + emailOutputRectangle.height;
       const introToRoleGap =
-        backendRectangle.y -
+        fullRectangle.y -
         (introRectangle.y + introRectangle.height);
       const toolboxBottom =
         toolboxRectangle.y + toolboxRectangle.height;
@@ -536,7 +536,7 @@ test.describe("mobile hero composition", () => {
             (introRectangle.x + introRectangle.width) >=
             4,
         introDoesNotCoverRole:
-          [backendRectangle, softwareRectangle, developerRectangle].every(
+          [fullRectangle, stackRectangle, developerRectangle].every(
             (roleRectangle) =>
               measureCoveredAreaRatio(
                 roleRectangle,
@@ -564,7 +564,7 @@ test.describe("mobile hero composition", () => {
           developerRectangle.width >= viewport.width * 0.9 &&
           developerRectangle.width <= viewport.width * 0.94,
         roleStartsBelowTopbar:
-          backendRectangle.y >= topbarRectangle.y + topbarRectangle.height,
+          fullRectangle.y >= topbarRectangle.y + topbarRectangle.height,
         roleFollowsIntro:
           introToRoleGap >= 8 &&
           introToRoleGap <=

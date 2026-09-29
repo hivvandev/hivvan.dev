@@ -4,6 +4,12 @@ import {
   watchBrowserIssues,
 } from "./browserIssues";
 
+const expectedRole = "Full Stack Developer";
+const expectedRoleLines = ["FULL", "STACK", "DEVELOPER"];
+const expectedSiteTitle = `Héctor Vargas · ${expectedRole}`;
+const expectedSocialImageAlt =
+  `Héctor Vargas, ${expectedRole} at hivvan.dev.`;
+
 const expectedSecondaryHeroText = [
   "email",
   "> hivvancode@gmail.com",
@@ -89,7 +95,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   await expect(hero).toHaveCSS("background-color", "rgb(220, 81, 11)");
   await expect(heroRole).not.toHaveAttribute("aria-label");
   await expect(
-    page.getByText("Backend Software Developer", { exact: true }),
+    page.getByText(expectedRole, { exact: true }),
   ).toHaveClass("visually-hidden");
   await expect(heroName).toHaveAttribute("aria-describedby", "home-role");
   await expect(
@@ -99,7 +105,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     const roleText = await roleLines.allTextContents();
 
     return roleText.map((text) => text.trim());
-  }).toEqual(["BACKEND", "SOFTWARE", "DEVELOPER"]);
+  }).toEqual(expectedRoleLines);
   await expect(heroRole).toHaveCSS("color", "rgb(0, 0, 0)");
   await expect(heroRole).toHaveCSS("font-weight", "900");
   await expect(heroName).toHaveCSS("color", "rgb(36, 128, 5)");
@@ -272,7 +278,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   expect(introWindowBox.width).toBeLessThanOrEqual(512);
 
   const nameBox = await heroName.boundingBox();
-  const backendBox = await page
+  const fullBox = await page
     .locator(".hero-role-line")
     .first()
     .boundingBox();
@@ -281,7 +287,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     .nth(2)
     .boundingBox();
 
-  if (!nameBox || !backendBox || !developerBox) {
+  if (!nameBox || !fullBox || !developerBox) {
     throw new Error("Hero title composition is not measurable.");
   }
 
@@ -296,18 +302,18 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   const nameBottom = nameBox.y + nameBox.height;
   const developerBottom = developerBox.y + developerBox.height;
   const verticalOverlap = developerBottom - nameBox.y;
-  const nameIndent = nameBox.x - backendBox.x;
-  const averageBackendCharacterWidth = backendBox.width / 7;
-  const backendOffset = backendBox.y - heroBox.y;
+  const nameIndent = nameBox.x - fullBox.x;
+  const averageFullCharacterWidth = fullBox.width / 4;
+  const fullOffset = fullBox.y - heroBox.y;
 
   expect(new Set(roleLinePositions.map(Math.round)).size).toBe(1);
-  expect(backendOffset).toBeGreaterThan(heroBox.height * 0.24);
-  expect(backendOffset).toBeLessThan(heroBox.height * 0.29);
+  expect(fullOffset).toBeGreaterThan(heroBox.height * 0.24);
+  expect(fullOffset).toBeLessThan(heroBox.height * 0.29);
   expect(nameIndent).toBeGreaterThan(
-    averageBackendCharacterWidth * 0.5,
+    averageFullCharacterWidth * 0.5,
   );
   expect(nameIndent).toBeLessThan(
-    averageBackendCharacterWidth * 1.5,
+    averageFullCharacterWidth * 1.5,
   );
   expect(verticalOverlap).toBeGreaterThan(nameBox.height * 0.42);
   expect(verticalOverlap).toBeLessThan(nameBox.height * 0.58);
@@ -597,7 +603,7 @@ test("keeps the server-rendered home meaningful", async ({ request }) => {
 
   expect(response.status()).toBe(200);
   expect(html).toContain("Héctor V.");
-  expect(html).toContain("Backend Software Developer");
+  expect(html).toContain(expectedRole);
   expect(html).toContain(">Forge</h3>");
   expect(html).toContain(">Lens</h3>");
   expect(html).toContain(">Tracer</h3>");
@@ -636,7 +642,7 @@ test("keeps the hero readable when reduced motion is requested", async ({
   await expect(projectBars).toHaveCount(3);
   expect(
     (await roleLines.allTextContents()).map((text) => text.trim()),
-  ).toEqual(["BACKEND", "SOFTWARE", "DEVELOPER"]);
+  ).toEqual(expectedRoleLines);
   expect(
     (await secondaryText.allTextContents()).map((text) => text.trim()),
   ).toEqual(expectedSecondaryHeroText);
@@ -665,6 +671,7 @@ test("publishes canonical and social metadata for the home page", async ({
 
   await page.goto("/");
 
+  await expect(page).toHaveTitle(expectedSiteTitle);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://hivvan.dev",
@@ -677,9 +684,25 @@ test("publishes canonical and social metadata for the home page", async ({
     "content",
     "https://hivvan.dev/opengraph-image.png",
   );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    expectedSiteTitle,
+  );
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+    "content",
+    expectedSocialImageAlt,
+  );
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
     "content",
     "summary_large_image",
+  );
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    "content",
+    expectedSiteTitle,
+  );
+  await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute(
+    "content",
+    expectedSocialImageAlt,
   );
 
   expectNoBrowserIssues(issues);

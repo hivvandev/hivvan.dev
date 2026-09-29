@@ -2,8 +2,8 @@ export const siteMeta = {
   name: "hivvan",
   domain: "hivvan.dev",
   url: "https://hivvan.dev",
-  role: "Backend Software Developer",
-  title: "Héctor Vargas · Backend Software Developer",
+  role: "Full Stack Developer",
+  title: "Héctor Vargas · Full Stack Developer",
   description:
     "Personal technical portfolio for Héctor Vargas, focused on backend " +
     "systems in Java and Python, data integrity and explicit state.",

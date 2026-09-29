@@ -6,7 +6,7 @@ const socialPreviewImage = {
   url: "/opengraph-image.png",
   width: 1200,
   height: 630,
-  alt: "Héctor Vargas, Backend Software Developer at hivvan.dev.",
+  alt: "Héctor Vargas, Full Stack Developer at hivvan.dev.",
 };
 
 export const metadata: Metadata = {
