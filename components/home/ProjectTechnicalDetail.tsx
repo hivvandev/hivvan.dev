@@ -10,17 +10,15 @@ const BODY_SCRAMBLE_DURATION = 640;
 const BODY_SCRAMBLE_DELAY = 80;
 
 type ProjectTechnicalDetailProps = {
-  accessibleTopic: ProjectTechnicalTopic;
   detailId: string;
-  displayedTopic: ProjectTechnicalTopic;
-  selectedTabId: string;
+  tabId: string;
+  topic: ProjectTechnicalTopic;
 };
 
 export function ProjectTechnicalDetail({
-  accessibleTopic,
   detailId,
-  displayedTopic,
-  selectedTabId,
+  tabId,
+  topic,
 }: ProjectTechnicalDetailProps) {
   const bodyTextRef = useRef<HTMLSpanElement>(null);
   const detailPanelRef = useRef<HTMLDivElement>(null);
@@ -59,31 +57,31 @@ export function ProjectTechnicalDetail({
 
   return (
     <div
-      aria-labelledby={selectedTabId}
+      aria-labelledby={tabId}
       className="project-technical-detail"
       id={detailId}
       ref={detailPanelRef}
       role="tabpanel"
     >
-      <h4 aria-label={accessibleTopic.summary}>
+      <h4 aria-label={topic.summary}>
         <span
           aria-hidden="true"
           className="project-technical-scramble"
           ref={headingTextRef}
         >
-          {displayedTopic.summary}
+          {topic.summary}
         </span>
       </h4>
       <p>
         <span className="visually-hidden">
-          {accessibleTopic.body}
+          {topic.body}
         </span>
         <span
           aria-hidden="true"
           className="project-technical-scramble"
           ref={bodyTextRef}
         >
-          {displayedTopic.body}
+          {topic.body}
         </span>
       </p>
     </div>

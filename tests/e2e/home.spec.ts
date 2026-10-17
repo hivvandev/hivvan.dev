@@ -19,8 +19,7 @@ const expectedSecondaryHeroText = [
   "OUTPUT / IDENTITY",
   "> BACKEND SYSTEMS WITH JAVA AND PYTHON.",
   "DATA INTEGRITY. EXPLICIT STATE.",
-  "READY",
-  "~/toolbox",
+  "ABOUT ME",
   "toolbox",
   "Java",
   "Spring Boot",
@@ -57,15 +56,15 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 3, name: "Tracer" }),
   ).toBeVisible();
-  await expect(page.getByText("hivvan.dev", { exact: true })).toBeVisible();
+  await expect(page.locator(".hero-intro-domain")).toHaveText(
+    "hivvan.dev",
+  );
   const hero = page.locator(".personal-hero");
   const heroActions = page.getByRole("navigation", {
     name: "Primary portfolio actions",
   });
-  const introWindow = page.getByRole("img", {
-    name:
-      "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
-      "DATA INTEGRITY. EXPLICIT STATE.",
+  const introWindow = page.getByRole("region", {
+    name: "hivvan.dev identity window",
   });
   const toolbox = page.getByRole("group", {
     name: "Technology toolbox",
@@ -92,7 +91,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     exact: true,
   });
 
-  await expect(hero).toHaveCSS("background-color", "rgb(220, 81, 11)");
+  await expect(hero).toHaveCSS("background-color", "rgb(0, 0, 0)");
   await expect(heroRole).not.toHaveAttribute("aria-label");
   await expect(
     page.getByText(expectedRole, { exact: true }),
@@ -106,9 +105,9 @@ test("renders identity, projects and contact paths", async ({ page }) => {
 
     return roleText.map((text) => text.trim());
   }).toEqual(expectedRoleLines);
-  await expect(heroRole).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(heroRole).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(heroRole).toHaveCSS("font-weight", "900");
-  await expect(heroName).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(heroName).toHaveCSS("color", "rgb(99, 230, 211)");
   const heroNameFontSize = Number.parseFloat(
     await heroName.evaluate(
       (element) => getComputedStyle(element).fontSize,
@@ -122,23 +121,23 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     heroName.locator(".hero-name-character").first(),
   ).toHaveCSS(
     "text-shadow",
-    /rgb\(13, 63, 5\) -3\.\d+px 3\.\d+px 0px/,
+    /rgba\(99, 230, 211, 0\.28\) -3\.\d+px 3\.\d+px 0px/,
   );
   expect(
     await heroName.evaluate(
       (element) => getComputedStyle(element).fontFamily,
     ),
   ).toContain("tektur");
-  await expect(projectsTitle).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(projectsTitle).toHaveCSS("color", "rgb(99, 230, 211)");
   await expect(projectsTitle).toHaveCSS("font-size", "60px");
   await expect(projectsTitle).toHaveCSS("font-weight", "800");
   await expect(projectsTitle).toHaveCSS(
     "text-shadow",
-    "rgb(13, 63, 5) -2px 2px 0px",
+    "rgba(99, 230, 211, 0.28) -2px 2px 0px",
   );
   await expect(projectsTitleLine).toHaveCSS(
     "background-color",
-    "rgb(220, 81, 11)",
+    "rgb(255, 255, 255)",
   );
   expect(
     await projectsTitle.evaluate(
@@ -146,12 +145,12 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     ),
   ).toContain("tektur");
   await expect(projects).toHaveCSS("border-bottom-width", "0px");
-  await expect(footerLabel).toHaveCSS("color", "rgb(220, 81, 11)");
-  await expect(footerEmail).toHaveCSS("color", "rgb(220, 81, 11)");
+  await expect(footerLabel).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(footerEmail).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(footerEmail).toHaveCSS("font-size", "15.04px");
 
   await footerEmail.hover();
-  await expect(footerEmail).toHaveCSS("color", "rgb(0, 166, 62)");
+  await expect(footerEmail).toHaveCSS("color", "rgb(99, 230, 211)");
 
   const lineWidth = await projectsTitleLine.evaluate(
     (element) => element.parentElement?.offsetWidth ?? 0,
@@ -239,8 +238,27 @@ test("renders identity, projects and contact paths", async ({ page }) => {
       (element) => getComputedStyle(element).maskImage,
     ),
   ).toContain("/technologies/java.svg");
+  const restingTechnologyIconStyle = await firstTechnologyIcon.evaluate(
+    (element) => {
+      const style = getComputedStyle(element);
+
+      return {
+        filter: style.filter,
+        transform: style.transform,
+      };
+    },
+  );
+
   await firstTechnology.hover();
-  await expect(firstTechnology).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(firstTechnology).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(firstTechnologyIcon).toHaveCSS(
+    "filter",
+    restingTechnologyIconStyle.filter,
+  );
+  await expect(firstTechnologyIcon).toHaveCSS(
+    "transform",
+    restingTechnologyIconStyle.transform,
+  );
   await expect(firstTechnologyName).toHaveCSS(
     "text-decoration-line",
     "none",
@@ -377,7 +395,7 @@ test("renders identity, projects and contact paths", async ({ page }) => {
   );
   await expect(githubLink).toHaveAttribute("target", "_blank");
   await expect(githubLink).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(emailLink).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(emailLink).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(emailLink).toHaveCSS("font-size", "14px");
   await expect(emailLink).toHaveCSS("text-transform", "uppercase");
   await expect(githubLink).toHaveCSS("text-transform", "uppercase");
@@ -387,11 +405,11 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     .filter({ has: emailLink });
   const emailOutput = emailItem.locator(".hero-action-output");
 
-  await expect(emailOutput).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(emailOutput).toHaveCSS("color", "rgb(255, 255, 255)");
   await emailLink.hover();
-  await expect(emailLink).toHaveCSS("background-color", "rgb(0, 0, 0)");
-  await expect(emailLink).toHaveCSS("color", "rgb(241, 221, 211)");
-  await expect(emailOutput).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(emailLink).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(emailLink).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(emailOutput).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(emailOutput).toHaveCSS("opacity", "1");
 
   expectNoBrowserIssues(issues);
@@ -429,6 +447,408 @@ test("shows one hero contact output when focus and hover differ", async ({
   await expect(githubOutput).toHaveCSS("visibility", "hidden");
 });
 
+test("moves the identity window within the hero and restores it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const hero = page.locator(".personal-hero");
+  const surface = page.locator(".hero-intro-drag-surface");
+  const handle = page.getByRole("button", {
+    name: "Move identity window",
+  });
+  const startingBox = await surface.boundingBox();
+  const handleBox = await handle.boundingBox();
+
+  if (!startingBox || !handleBox) {
+    throw new Error("Identity window drag controls are not measurable.");
+  }
+
+  const dragStartX = handleBox.x + handleBox.width / 2;
+  const dragStartY = handleBox.y + handleBox.height / 2;
+
+  await page.mouse.move(dragStartX, dragStartY);
+  await page.mouse.down();
+
+  for (let step = 1; step <= 8; step += 1) {
+    await page.mouse.move(
+      dragStartX - (160 * step) / 8,
+      dragStartY + (140 * step) / 8,
+    );
+    await page.evaluate(
+      () => new Promise(requestAnimationFrame),
+    );
+  }
+
+  await page.mouse.up();
+  const heroBox = await hero.boundingBox();
+
+  if (!heroBox) {
+    throw new Error("Dragged identity window is not measurable.");
+  }
+
+  await expect
+    .poll(async () => {
+      const draggedBox = await surface.boundingBox();
+
+      if (!draggedBox) {
+        return false;
+      }
+
+      return (
+        draggedBox.x < startingBox.x - 120 &&
+        draggedBox.y > startingBox.y + 100 &&
+        draggedBox.x >= heroBox.x + 12 &&
+        draggedBox.y >= heroBox.y + 12 &&
+        draggedBox.x + draggedBox.width <=
+          heroBox.x + heroBox.width - 12 &&
+        draggedBox.y + draggedBox.height <=
+          heroBox.y + heroBox.height - 12
+      );
+    })
+    .toBe(true);
+
+  await handle.focus();
+  await page.keyboard.press("Home");
+  await expect
+    .poll(async () => {
+      const restoredBox = await surface.boundingBox();
+
+      return restoredBox
+        ? {
+            x: Math.round(restoredBox.x),
+            y: Math.round(restoredBox.y),
+          }
+        : null;
+    })
+    .toEqual({
+      x: Math.round(startingBox.x),
+      y: Math.round(startingBox.y),
+    });
+
+  await expect(handle).toBeFocused();
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ArrowDown");
+  await expect
+    .poll(async () => {
+      const keyboardBox = await surface.boundingBox();
+
+      return keyboardBox
+        ? {
+            x: Math.round(keyboardBox.x),
+            y: Math.round(keyboardBox.y),
+          }
+        : null;
+    })
+    .toEqual({
+      x: Math.round(startingBox.x - 48),
+      y: Math.round(startingBox.y + 16),
+    });
+});
+
+test("supports the identity window controls and restores focus", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const windowElement = page.locator(".hero-intro-window");
+  const panel = page.locator(".hero-intro-panel");
+  const titlebar = page.locator(".hero-intro-titlebar");
+  const domain = page.locator(".hero-intro-domain");
+  const statusLine = page.locator(".hero-intro-status-line");
+  const aboutButton = page.getByRole("button", {
+    name: "ABOUT ME",
+    exact: true,
+  });
+  const closeButton = page.getByRole("button", {
+    name: "Close identity window",
+  });
+  const minimizeButton = page.getByRole("button", {
+    name: "Minimize identity window",
+  });
+  const expandButton = page.getByRole("button", {
+    name: "Expand about me",
+  });
+
+  await expect(panel).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0.96)",
+  );
+  await expect(page.locator(".hero-intro-stripes")).toHaveCount(0);
+
+  const titlebarBox = await titlebar.boundingBox();
+  const domainBox = await domain.boundingBox();
+
+  if (!titlebarBox || !domainBox) {
+    throw new Error("Identity window title bar is not measurable.");
+  }
+
+  const domainRightGap =
+    titlebarBox.x + titlebarBox.width - domainBox.x - domainBox.width;
+
+  expect(domainRightGap).toBeGreaterThanOrEqual(8);
+  expect(domainRightGap).toBeLessThanOrEqual(24);
+
+  const domainFontSize = Number.parseFloat(
+    await domain.evaluate((element) => getComputedStyle(element).fontSize),
+  );
+  const aboutFontSize = Number.parseFloat(
+    await aboutButton.evaluate(
+      (element) => getComputedStyle(element).fontSize,
+    ),
+  );
+
+  expect(domainFontSize).toBeGreaterThanOrEqual(11);
+  expect(aboutFontSize).toBeGreaterThanOrEqual(12.5);
+
+  const statusLineBox = await statusLine.boundingBox();
+  const aboutButtonBox = await aboutButton.boundingBox();
+
+  if (!statusLineBox || !aboutButtonBox) {
+    throw new Error("Identity window status row is not measurable.");
+  }
+
+  const statusLineCenter = statusLineBox.y + statusLineBox.height / 2;
+  const aboutButtonCenter = aboutButtonBox.y + aboutButtonBox.height / 2;
+
+  expect(Math.abs(statusLineCenter - aboutButtonCenter)).toBeLessThanOrEqual(
+    1,
+  );
+
+  for (const [button, color] of [
+    [closeButton, "rgb(236, 82, 110)"],
+    [minimizeButton, "rgb(99, 230, 211)"],
+    [expandButton, "rgb(242, 163, 64)"],
+  ] as const) {
+    await expect(button).toHaveCSS("width", "32px");
+    await expect(button).toHaveCSS("height", "32px");
+
+    const controlMetrics = await button.evaluate((element) => {
+      const circleWidth = Number.parseFloat(
+        getComputedStyle(element, "::before").width,
+      );
+      const symbolRectangle = element.firstElementChild?.getBoundingClientRect();
+
+      return {
+        circleWidth,
+        symbolHeight: symbolRectangle?.height ?? 0,
+        symbolWidth: symbolRectangle?.width ?? 0,
+      };
+    });
+
+    expect(controlMetrics.circleWidth).toBeGreaterThanOrEqual(17);
+    expect(
+      controlMetrics.circleWidth - controlMetrics.symbolWidth,
+    ).toBeGreaterThanOrEqual(6);
+    expect(
+      controlMetrics.circleWidth - controlMetrics.symbolHeight,
+    ).toBeGreaterThanOrEqual(6);
+
+    await button.hover();
+    await expect
+      .poll(() =>
+        button.evaluate(
+          (element) =>
+            getComputedStyle(element, "::before").backgroundColor,
+        ),
+      )
+      .toBe(color);
+  }
+
+  const closeSymbolBox = await closeButton.locator("span").boundingBox();
+  const expandSymbolBox = await expandButton.locator("svg").boundingBox();
+
+  if (!closeSymbolBox || !expandSymbolBox) {
+    throw new Error("Identity window control symbols are not measurable.");
+  }
+
+  expect(closeSymbolBox.width).toBeGreaterThanOrEqual(
+    expandSymbolBox.width,
+  );
+  expect(closeSymbolBox.height).toBeGreaterThanOrEqual(
+    expandSymbolBox.height,
+  );
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(aboutButton).toHaveCSS(
+    "animation-name",
+    "hero-about-blink",
+  );
+  await expect(aboutButton).toHaveCSS("animation-duration", "1.3s");
+
+  const blinkTiming = await aboutButton.evaluate(
+    (element) => getComputedStyle(element).animationTimingFunction,
+  );
+
+  expect(blinkTiming).toContain("steps(1");
+
+  await aboutButton.hover();
+  await expect(aboutButton).toHaveCSS("animation-play-state", "paused");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await aboutButton.click();
+  await expect(windowElement).toHaveAttribute("data-mode", "expanded");
+  await expect(aboutButton).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#hero-about-me")).toBeVisible();
+  await expect(page.locator("#hero-about-me")).toContainText(
+    "I’m a software developer with a background in application development",
+  );
+
+  await page.getByRole("button", {
+    name: "Collapse about me",
+  }).click();
+  await expect(windowElement).toHaveAttribute("data-mode", "normal");
+  await expect(page.locator("#hero-about-me")).toBeHidden();
+
+  await minimizeButton.click();
+  await expect(windowElement).toHaveAttribute("data-mode", "minimized");
+  await expect(page.locator(".hero-intro-body")).toBeHidden();
+
+  await page.getByRole("button", {
+    name: "Restore identity window",
+  }).click();
+  await expect(windowElement).toHaveAttribute("data-mode", "normal");
+  await expect(page.locator(".hero-intro-body")).toBeVisible();
+
+  await closeButton.click();
+  const fileButton = page.getByRole("button", {
+    name: "Open hivvan.dev identity window",
+  });
+
+  await expect(windowElement).toBeHidden();
+  await expect(fileButton).toBeVisible();
+  await expect(fileButton).toBeFocused();
+
+  await fileButton.click();
+  await expect(windowElement).toBeVisible();
+  await expect(closeButton).toBeFocused();
+
+  expectNoBrowserIssues(issues);
+});
+
+test("keeps the hero title scale stable when the identity window expands", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const roleDisplay = page.locator(".hero-role-display");
+  const heroName = page.getByRole("heading", {
+    level: 1,
+    name: "Héctor V.",
+  });
+
+  async function measureTitle() {
+    const roleBox = await roleDisplay.boundingBox();
+    const nameBox = await heroName.boundingBox();
+
+    if (!roleBox || !nameBox) {
+      throw new Error("Hero title is not measurable.");
+    }
+
+    return {
+      nameFontSize: await heroName.evaluate(
+        (element) => getComputedStyle(element).fontSize,
+      ),
+      nameHeight: Math.round(nameBox.height * 100) / 100,
+      roleFontSize: await roleDisplay.evaluate(
+        (element) => getComputedStyle(element).fontSize,
+      ),
+      roleHeight: Math.round(roleBox.height * 100) / 100,
+    };
+  }
+
+  const initialTitle = await measureTitle();
+
+  await page.getByRole("button", {
+    name: "Expand about me",
+  }).click();
+  await expect(page.locator("#hero-about-me")).toBeVisible();
+
+  expect(await measureTitle()).toEqual(initialTitle);
+});
+
+test("supports the toolbox window controls and restores focus", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const toolbox = page.getByRole("group", {
+    name: "Technology toolbox",
+  });
+  const title = toolbox.locator(".hero-toolbox-title");
+  const technologyList = page.getByRole("list", {
+    name: "Technology files",
+  });
+  const technologyIcon = technologyList
+    .locator(".technology-file-icon")
+    .first();
+  const closeButton = page.getByRole("button", {
+    name: "Close toolbox window",
+  });
+  const minimizeButton = page.getByRole("button", {
+    name: "Minimize toolbox window",
+  });
+  const expandButton = page.getByRole("button", {
+    name: "Expand toolbox unavailable",
+  });
+
+  await expect(title).toHaveText("toolbox");
+  await expect(page.locator(".hero-toolbox-stripes")).toHaveCount(0);
+  await expect(expandButton).toBeDisabled();
+  await expect(technologyIcon).toHaveCSS(
+    "background-color",
+    "rgb(236, 82, 110)",
+  );
+  await expect(technologyIcon).not.toHaveCSS("filter", "none");
+
+  await expandButton.hover();
+  await expect
+    .poll(() =>
+      expandButton.evaluate(
+        (element) =>
+          getComputedStyle(element, "::before").backgroundColor,
+      ),
+    )
+    .toBe("rgb(119, 119, 119)");
+
+  await minimizeButton.click();
+  await expect(toolbox).toHaveAttribute("data-mode", "minimized");
+  await expect(technologyList).toBeHidden();
+
+  await page.getByRole("button", {
+    name: "Restore toolbox window",
+  }).click();
+  await expect(toolbox).toHaveAttribute("data-mode", "normal");
+  await expect(technologyList).toBeVisible();
+
+  await closeButton.click();
+  const fileButton = page.getByRole("button", {
+    name: "Open toolbox window",
+  });
+
+  await expect(toolbox).toBeHidden();
+  await expect(fileButton).toBeVisible();
+  await expect(fileButton).toBeFocused();
+
+  await fileButton.click();
+  await expect(toolbox).toBeVisible();
+  await expect(closeButton).toBeFocused();
+
+  expectNoBrowserIssues(issues);
+});
+
 test("keeps the contact label static and the email link interactive", async ({
   page,
 }) => {
@@ -464,7 +884,7 @@ test("keeps the contact label static and the email link interactive", async ({
   await expect(label).toHaveCSS("color", restingLabelColor);
 
   await email.hover();
-  await expect(email).toHaveCSS("color", "rgb(0, 166, 62)");
+  await expect(email).toHaveCSS("color", "rgb(99, 230, 211)");
   await page.mouse.move(1, 1);
   await expect(email).toHaveCSS("color", restingEmailColor);
 

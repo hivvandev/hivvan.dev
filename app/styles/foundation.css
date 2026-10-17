@@ -4,17 +4,24 @@
   --muted: rgba(255, 255, 255, 0.48);
   --line: rgba(255, 255, 255, 0.16);
   --line-strong: rgba(255, 255, 255, 0.36);
-  --brand-red: #d84a4a;
-  --signal-teal: #2dd4bf;
-  --signal-glow: rgba(45, 212, 191, 0.24);
-  --surface-hero: #dc510b;
-  --foreground-hero: #000;
-  --display-title: #248005;
-  --display-shadow: #0d3f05;
+  --accent-primary: #63e6d3;
+  --accent-primary-soft: rgba(99, 230, 211, 0.28);
+  --accent-secondary: #ec526e;
+  --accent-secondary-soft: rgba(236, 82, 110, 0.36);
+  --soft-white: #f4faf9;
+  --soft-white-muted: rgba(244, 250, 249, 0.7);
+  --soft-white-strong: rgba(244, 250, 249, 0.88);
+  --structure-on-dark: var(--ink);
+  --depth-on-dark: var(--accent-secondary-soft);
+  --brand-red: var(--accent-secondary);
+  --signal-teal: var(--accent-primary);
+  --signal-glow: rgba(99, 230, 211, 0.24);
+  --surface-hero: var(--bg);
+  --foreground-hero: var(--ink);
+  --display-title: var(--accent-primary);
+  --display-shadow: var(--accent-primary-soft);
   --display-shadow-offset: clamp(2px, 0.03em, 4px);
-  --accent-on-dark: var(--surface-hero);
-  --interactive-on-dark: #00a63e;
-  --warm-white: #f1ddd3;
+  --interactive-on-dark: var(--accent-primary);
   --font-body:
     "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, "Liberation Mono", monospace;
@@ -81,7 +88,7 @@ p {
 }
 
 ::selection {
-  background: var(--ink);
+  background: var(--accent-primary);
   color: var(--bg);
 }
 

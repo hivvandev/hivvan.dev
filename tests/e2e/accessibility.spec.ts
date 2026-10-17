@@ -112,7 +112,7 @@ test("404 text meets WCAG AA contrast", async ({ page }) => {
   const homeLink = page.getByRole("link", { name: "home", exact: true });
 
   await homeLink.focus();
-  await expect(homeLink).toHaveCSS("color", "rgb(45, 212, 191)");
+  await expect(homeLink).toHaveCSS("color", "rgb(99, 230, 211)");
   await expect(homeLink).toHaveCSS("outline-color", "rgb(255, 255, 255)");
   await expectNoContrastViolations(page);
 });
@@ -132,9 +132,9 @@ test("home interaction states meet WCAG AA contrast", async ({ page }) => {
   await heroEmail.focus();
   await expect(heroEmail).toHaveCSS(
     "background-color",
-    "rgb(241, 221, 211)",
+    "rgb(255, 255, 255)",
   );
-  await expect(heroEmail).toHaveCSS("outline-color", "rgb(0, 0, 0)");
+  await expect(heroEmail).toHaveCSS("outline-color", "rgb(255, 255, 255)");
   await expectNoContrastViolations(page);
 
   await page.locator(".technology-file").first().hover();
@@ -146,11 +146,17 @@ test("home interaction states meet WCAG AA contrast", async ({ page }) => {
   const consistencyTab = page.getByRole("tab", { name: "Consistency" });
 
   await consistencyTab.focus();
-  expect(
-    await consistencyTab.evaluate((element) =>
-      getComputedStyle(element, "::after").width,
-    ),
-  ).toBe("40px");
+  await expect(consistencyTab).toHaveCSS(
+    "outline-color",
+    "rgb(99, 230, 211)",
+  );
+  await expect
+    .poll(() =>
+      consistencyTab.evaluate((element) => {
+        return getComputedStyle(element, "::after").opacity;
+      }),
+    )
+    .toBe("1");
   await expectNoContrastViolations(page);
 
   await page

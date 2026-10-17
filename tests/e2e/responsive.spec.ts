@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import {
   expectElementReachable,
   measureAncestorVisibleAreaRatio,
@@ -71,18 +71,6 @@ const reflowTextSelector = [
   ".footer-contact a",
 ].join(", ");
 
-type TechnologySegmentGeometry = {
-  bottom: number;
-  clipPath: string;
-  height: number;
-  labelFits: boolean;
-  labelLineCount: number;
-  left: number;
-  right: number;
-  top: number;
-  width: number;
-};
-
 async function measureProjectMediaSilhouette(project: Locator) {
   return project.evaluate((element) => {
     const frame = element.querySelector<SVGSVGElement>(
@@ -125,72 +113,12 @@ async function measureProjectMediaSilhouette(project: Locator) {
   });
 }
 
-async function measureTechnologySegments(
-  page: Page,
-  projectName: "forge" | "lens" | "tracer",
-): Promise<TechnologySegmentGeometry[]> {
-  return page
-    .locator(
-      `[data-project="${projectName}"] .project-technology-segment`,
-    )
-    .evaluateAll((segments) => {
-      const countTextLines = (element: Element) => {
-        const range = document.createRange();
-
-        range.selectNodeContents(element);
-
-        return Array.from(range.getClientRects()).filter(
-          ({ height, width }) => height > 0 && width > 0,
-        ).length;
-      };
-
-      return segments.map((segment) => {
-        const segmentRectangle = segment.getBoundingClientRect();
-        const label = segment.querySelector(
-          ".project-technology-label",
-        );
-        const labelRectangle = label?.getBoundingClientRect();
-
-        return {
-          bottom: segmentRectangle.bottom,
-          clipPath: getComputedStyle(segment).clipPath,
-          height: segmentRectangle.height,
-          labelFits: Boolean(
-            labelRectangle &&
-              labelRectangle.left >= segmentRectangle.left - 1 &&
-              labelRectangle.right <= segmentRectangle.right + 1 &&
-              labelRectangle.top >= segmentRectangle.top - 1 &&
-              labelRectangle.bottom <= segmentRectangle.bottom + 1,
-          ),
-          labelLineCount: label ? countTextLines(label) : 0,
-          left: segmentRectangle.left,
-          right: segmentRectangle.right,
-          top: segmentRectangle.top,
-          width: segmentRectangle.width,
-        };
-      });
-    });
-}
-
 function formatViewport({ width, height }: ViewportSize) {
   return `${width}x${height}`;
 }
 
 function isCloseTo(actual: number, expected: number, tolerance = 1) {
   return Math.abs(actual - expected) <= tolerance;
-}
-
-async function readFrameShape(shape: Locator) {
-  return shape.evaluate((element) => {
-    const style = getComputedStyle(element);
-
-    return {
-      path: element.getAttribute("d"),
-      shapeRendering: style.shapeRendering.toLowerCase(),
-      strokeWidth: style.strokeWidth,
-      vectorEffect: style.vectorEffect,
-    };
-  });
 }
 
 test.describe("hero layout across desktop viewports", () => {
@@ -216,10 +144,8 @@ test.describe("hero layout across desktop viewports", () => {
       const heroActions = page.getByRole("navigation", {
         name: "Primary portfolio actions",
       });
-      const introWindow = page.getByRole("img", {
-        name:
-          "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
-          "DATA INTEGRITY. EXPLICIT STATE.",
+      const introWindow = page.getByRole("region", {
+        name: "hivvan.dev identity window",
       });
       const heroRectangle = await measureElement(hero, "Hero");
       const nameRectangle = await measureElement(heroName, "Hero name");
@@ -265,7 +191,7 @@ test.describe("hero layout across desktop viewports", () => {
         toolboxIsUnclipped:
           (await measureAncestorVisibleAreaRatio(toolbox)) >= 0.99,
         toolboxLeavesVisibleHeroEdge:
-          toolboxBottomGap >= 7 && toolboxBottomGap <= 25,
+          toolboxBottomGap >= 7 && toolboxBottomGap <= 26,
         toolboxStaysInsideHero:
           toolboxRectangle.y + toolboxRectangle.height <=
           heroRectangle.y + heroRectangle.height + 1,
@@ -307,18 +233,19 @@ test.describe("mobile hero composition", () => {
       const hero = page.locator(".personal-hero");
       const primaryScreen = page.locator(".hero-primary-screen");
       const topbar = page.locator(".hero-topbar");
-      const introWindow = page.getByRole("img", {
-        name:
-          "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
-          "DATA INTEGRITY. EXPLICIT STATE.",
+      const introWindow = page.getByRole("region", {
+        name: "hivvan.dev identity window",
       });
       const introLabel = page.locator(".hero-intro-label");
       const introDomain = page.locator(".hero-intro-domain");
       const introCopy = page.locator(".hero-intro-copy");
+      const introStatusRow = page.locator(".hero-intro-status-row");
       const introStatus = page.locator(".hero-intro-status");
       const introShadow = introWindow.locator(".hero-intro-shadow");
-      const introSurface = introWindow.locator(".hero-intro-surface");
-      const introRule = introWindow.locator(".hero-intro-rule");
+      const introFrame = introWindow.locator(".hero-intro-frame");
+      const introPanel = introWindow.locator(".hero-intro-panel");
+      const introTitlebar = introWindow.locator(".hero-intro-titlebar");
+      const introControls = introWindow.locator(".hero-window-control");
       const actionLinks = page.locator(".hero-action-item a");
       const emailAction = actionLinks.first();
       const githubAction = actionLinks.nth(1);
@@ -335,18 +262,10 @@ test.describe("mobile hero composition", () => {
       const toolbox = page.getByRole("group", {
         name: "Technology toolbox",
       });
-      const toolboxHeader = page.locator(".hero-toolbox-header");
-      const desktopToolboxTitle = page.locator(
-        ".hero-toolbox-title-desktop",
-      );
-      const mobileToolboxTitle = page.locator(
-        ".hero-toolbox-title-mobile",
-      );
-      const toolboxControl = page.locator(".hero-toolbox-controls span").first();
-      const toolboxStripe = page.locator(".hero-toolbox-stripes span").first();
-      const toolboxShadow = page.locator(".hero-toolbox-shadow");
-      const toolboxSurface = page.locator(".hero-toolbox-surface");
-      const toolboxRule = page.locator(".hero-toolbox-rule");
+      const toolboxTitle = page.locator(".hero-toolbox-title");
+      const toolboxControl = page
+        .locator(".hero-toolbox-controls .hero-window-control")
+        .first();
       const technologyDocument = page.locator(".technology-file-document").first();
       const technologyIcon = page.locator(".technology-file-icon").first();
       const firstTechnologyRow = page.locator(".technology-file").first();
@@ -394,10 +313,6 @@ test.describe("mobile hero composition", () => {
       const toolboxControlRectangle = await measureElement(
         toolboxControl,
         "Toolbox control",
-      );
-      const toolboxStripeRectangle = await measureElement(
-        toolboxStripe,
-        "Toolbox stripe",
       );
       const technologyDocumentRectangle = await measureElement(
         technologyDocument,
@@ -471,16 +386,107 @@ test.describe("mobile hero composition", () => {
 
         return measureScreenBottom(shadow) - measureScreenBottom(surface);
       });
-      const introFrame = {
-        rule: await readFrameShape(introRule),
-        shadow: await readFrameShape(introShadow),
-        surface: await readFrameShape(introSurface),
-      };
-      const toolboxFrame = {
-        rule: await readFrameShape(toolboxRule),
-        shadow: await readFrameShape(toolboxShadow),
-        surface: await readFrameShape(toolboxSurface),
-      };
+      const introFrameStyle = await introFrame.evaluate((element) => {
+        const style = getComputedStyle(element);
+
+        return {
+          backgroundColor: style.backgroundColor,
+          clipPath: style.clipPath,
+        };
+      });
+      const introPanelStyle = await introPanel.evaluate((element) => {
+        const style = getComputedStyle(element);
+
+        return {
+          backgroundColor: style.backgroundColor,
+          backgroundImage: style.backgroundImage,
+        };
+      });
+      const introShadowColor = await introShadow.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      );
+      const introTitlebarRuleWidth = Number.parseFloat(
+        await introTitlebar.evaluate(
+          (element) => getComputedStyle(element).borderBottomWidth,
+        ),
+      );
+      const introControlTargets = await introControls.evaluateAll(
+        (controls) =>
+          controls.map((control) => {
+            const rectangle = control.getBoundingClientRect();
+
+            return {
+              height: rectangle.height,
+              width: rectangle.width,
+            };
+          }),
+      );
+      const introCopyFits = await introCopy.evaluate(
+        (element) =>
+          element.scrollWidth <= element.clientWidth + 1 &&
+          element.scrollHeight <= element.clientHeight + 1,
+      );
+      const introStatusFits = await introStatusRow.evaluate((element) => {
+        const panel = element.closest<HTMLElement>(".hero-intro-panel");
+
+        if (!panel) {
+          return false;
+        }
+
+        const panelRectangle = panel.getBoundingClientRect();
+        const statusRectangle = element.getBoundingClientRect();
+
+        return statusRectangle.bottom <= panelRectangle.bottom + 1;
+      });
+      const introChromeIsBalanced = await introWindow.evaluate((element) => {
+        const frame = element.querySelector<HTMLElement>(
+          ".hero-intro-frame",
+        );
+        const titlebar = element.querySelector<HTMLElement>(
+          ".hero-intro-titlebar",
+        );
+        const control = element.querySelector<HTMLElement>(
+          ".hero-window-control",
+        );
+        const domain = element.querySelector<HTMLElement>(
+          ".hero-intro-domain",
+        );
+        const status = element.querySelector<HTMLElement>(
+          ".hero-intro-status",
+        );
+
+        if (!frame || !titlebar || !control || !domain || !status) {
+          return false;
+        }
+
+        const frameRectangle = frame.getBoundingClientRect();
+        const titlebarRectangle = titlebar.getBoundingClientRect();
+        const controlRectangle = control.getBoundingClientRect();
+        const domainRectangle = domain.getBoundingClientRect();
+        const statusRectangle = status.getBoundingClientRect();
+        const controlDiameter = Number.parseFloat(
+          getComputedStyle(control, "::before").width,
+        );
+        const controlCenter =
+          controlRectangle.y + controlRectangle.height / 2;
+        const controlTop = controlCenter - controlDiameter / 2;
+        const controlBottom = controlCenter + controlDiameter / 2;
+        const domainFontSize = Number.parseFloat(
+          getComputedStyle(domain).fontSize,
+        );
+        const statusFontSize = Number.parseFloat(
+          getComputedStyle(status).fontSize,
+        );
+
+        return (
+          controlDiameter <= 12.5 &&
+          controlTop >= titlebarRectangle.y + 4 &&
+          controlBottom <= titlebarRectangle.bottom - 4 &&
+          frameRectangle.right - domainRectangle.right >= 8 &&
+          frameRectangle.right - statusRectangle.right >= 8 &&
+          statusFontSize <= domainFontSize * 1.3
+        );
+      });
       const toolboxGap =
         toolboxRectangle.y - (nameRectangle.y + nameRectangle.height);
       const technologyRowGap =
@@ -491,10 +497,45 @@ test.describe("mobile hero composition", () => {
         (emailActionRectangle.x + emailActionRectangle.width);
       const toolboxFrameUnit =
         toolboxRectangle.width / heroWindowViewBox.width;
-      const toolboxHeaderFontSize = Number.parseFloat(
-        await toolboxHeader.evaluate(
+      const toolboxTitleFontSize = Number.parseFloat(
+        await toolboxTitle.evaluate(
           (element) => getComputedStyle(element).fontSize,
         ),
+      );
+      const toolboxHeaderIsClear = await toolbox.evaluate(
+        (element, viewBox) => {
+          const control = element.querySelector<HTMLElement>(
+            ".hero-toolbox-controls .hero-window-control",
+          );
+          const title = element.querySelector<HTMLElement>(
+            ".hero-toolbox-title",
+          );
+
+          if (!control || !title) {
+            return false;
+          }
+
+          const windowRectangle = element.getBoundingClientRect();
+          const controlRectangle = control.getBoundingClientRect();
+          const titleRectangle = title.getBoundingClientRect();
+          const controlDiameter = Number.parseFloat(
+            getComputedStyle(control, "::before").width,
+          );
+          const controlBottom =
+            controlRectangle.y +
+            controlRectangle.height / 2 +
+            controlDiameter / 2;
+          const ruleY =
+            windowRectangle.y +
+            windowRectangle.height *
+              (84 / viewBox.height);
+
+          return (
+            controlBottom <= ruleY - 2 &&
+            titleRectangle.bottom <= ruleY - 2
+          );
+        },
+        heroWindowViewBox,
       );
       const introFontSizes = await Promise.all(
         [introDomain, introCopy, introStatus].map((element) =>
@@ -505,9 +546,8 @@ test.describe("mobile hero composition", () => {
       );
       const usesTallMobileComposition = viewport.height >= 740;
 
-      await expect(desktopToolboxTitle).toBeHidden();
-      await expect(mobileToolboxTitle).toBeVisible();
-      await expect(mobileToolboxTitle).toHaveText("toolbox");
+      await expect(toolboxTitle).toBeVisible();
+      await expect(toolboxTitle).toHaveText("toolbox");
       await expect(primaryScreen).toHaveCSS("display", "contents");
 
       const layoutContract = {
@@ -535,6 +575,8 @@ test.describe("mobile hero composition", () => {
           heroRectangle.x + heroRectangle.width -
             (introRectangle.x + introRectangle.width) >=
             4,
+        introStatusIsUnclipped: introStatusFits,
+        introWindowChromeIsBalanced: introChromeIsBalanced,
         introDoesNotCoverRole:
           [fullRectangle, stackRectangle, developerRectangle].every(
             (roleRectangle) =>
@@ -576,41 +618,35 @@ test.describe("mobile hero composition", () => {
           ) <= 1,
         toolboxFollowsTitle:
           toolboxGap >= 23 && toolboxGap <= 25,
-        toolboxDetailsMatchWindow:
-          isCloseTo(toolboxHeaderFontSize, 20 * toolboxFrameUnit) &&
-          isCloseTo(toolboxControlRectangle.width, 20 * toolboxFrameUnit) &&
-          isCloseTo(toolboxStripeRectangle.width, 216 * toolboxFrameUnit) &&
-          isCloseTo(
-            toolboxStripeRectangle.height,
-            5 * toolboxFrameUnit,
-            0.75,
-          ) &&
-          technologyDocumentRectangle.width >= 14 &&
-          technologyIconRectangle.width >= 8,
+        toolboxHeaderIsClear,
+        toolboxDetailsMatchWindow: {
+          controlIsUsable:
+            isCloseTo(toolboxControlRectangle.width, 32, 0.5) &&
+            isCloseTo(toolboxControlRectangle.height, 32, 0.5),
+          documentIsReadable: technologyDocumentRectangle.width >= 14,
+          iconIsReadable: technologyIconRectangle.width >= 8,
+          titleIsReadable: toolboxTitleFontSize >= 10,
+        },
         windowTypographyIsProportional:
-          isCloseTo(introFontSizes[0], 22) &&
-          isCloseTo(introFontSizes[1], 34) &&
-          isCloseTo(introFontSizes[2], 18),
-        toolboxFrameMatchesIntro:
-          toolboxFrame.shadow.path === introFrame.shadow.path &&
-          toolboxFrame.surface.path === introFrame.surface.path &&
-          toolboxFrame.rule.path === introFrame.rule.path &&
-          toolboxFrame.shadow.shapeRendering ===
-            introFrame.shadow.shapeRendering &&
-          toolboxFrame.surface.shapeRendering ===
-            introFrame.surface.shapeRendering &&
-          toolboxFrame.surface.strokeWidth ===
-            introFrame.surface.strokeWidth &&
-          toolboxFrame.surface.vectorEffect ===
-            introFrame.surface.vectorEffect &&
-          toolboxFrame.rule.shapeRendering ===
-            introFrame.rule.shapeRendering &&
-          toolboxFrame.rule.strokeWidth === introFrame.rule.strokeWidth &&
-          toolboxFrame.rule.vectorEffect === introFrame.rule.vectorEffect,
+          introFontSizes.every((fontSize) => fontSize >= 7.5) &&
+          introCopyFits,
+        identityWindowUsesTechnicalFrame:
+          introFrameStyle.backgroundColor === "rgb(255, 255, 255)" &&
+          introFrameStyle.clipPath !== "none" &&
+          introPanelStyle.backgroundColor ===
+            "rgba(0, 0, 0, 0.96)" &&
+          introPanelStyle.backgroundImage === "none" &&
+          introShadowColor === "rgba(236, 82, 110, 0.36)" &&
+          introTitlebarRuleWidth >= 2,
+        identityWindowControlsAreUsable:
+          introControlTargets.length === 3 &&
+          introControlTargets.every(
+            ({ height, width }) => height >= 32 && width >= 32,
+          ),
         toolboxHasBottomBreathingRoom:
           toolboxContentBottomGap >= toolboxRectangle.width * 0.05 &&
           toolboxContentBottomGap <= toolboxRectangle.width * 0.18,
-        toolboxMatchesIntroProportion: isCloseTo(
+        toolboxUsesWindowProportion: isCloseTo(
           toolboxRectangle.width / toolboxRectangle.height,
           heroWindowViewBox.width / heroWindowViewBox.height,
           0.01,
@@ -637,10 +673,14 @@ test.describe("mobile hero composition", () => {
         actionsDoNotCoverIntro: true,
         emailOutputFollowsActions: true,
         heroEndsAtViewport: true,
+        identityWindowControlsAreUsable: true,
+        identityWindowUsesTechnicalFrame: true,
         introDoesNotCoverRole: true,
         introFollowsContact: true,
         introHasMobilePresence: true,
         introIsSecondary: true,
+        introStatusIsUnclipped: true,
+        introWindowChromeIsBalanced: true,
         nameIsUnclipped: true,
         nameOverlaysFinalRoleLine: true,
         outputIdentityIsHidden: true,
@@ -652,10 +692,15 @@ test.describe("mobile hero composition", () => {
         roleStartsBelowTopbar: true,
         nameIsCentered: true,
         toolboxFollowsTitle: true,
-        toolboxDetailsMatchWindow: true,
-        toolboxFrameMatchesIntro: true,
+        toolboxHeaderIsClear: true,
+        toolboxDetailsMatchWindow: {
+          controlIsUsable: true,
+          documentIsReadable: true,
+          iconIsReadable: true,
+          titleIsReadable: true,
+        },
         toolboxHasBottomBreathingRoom: true,
-        toolboxMatchesIntroProportion: true,
+        toolboxUsesWindowProportion: true,
         toolboxRowsAreSeparated: true,
         toolboxShadowIsProportional: true,
         toolboxStaysInInitialViewport: true,
@@ -702,6 +747,56 @@ test.describe("narrow viewport reachability", () => {
   }
 });
 
+test.describe("mobile identity window expansion", () => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+  ]) {
+    test(`keeps expanded content inside the hero at ${formatViewport(viewport)}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+
+      const hero = page.locator(".personal-hero");
+      const surface = page.locator(".hero-intro-drag-surface");
+
+      await page.getByRole("button", {
+        name: "Expand about me",
+      }).click();
+      await expect(surface).toHaveAttribute("data-mode", "expanded");
+      await expect(page.locator("#hero-about-me")).toBeVisible();
+
+      await expect
+        .poll(async () => {
+          const heroRectangle = await hero.boundingBox();
+          const surfaceRectangle = await surface.boundingBox();
+
+          if (!heroRectangle || !surfaceRectangle) {
+            return false;
+          }
+
+          return (
+            surfaceRectangle.x >= heroRectangle.x + 12 &&
+            surfaceRectangle.y >= heroRectangle.y + 12 &&
+            surfaceRectangle.x + surfaceRectangle.width <=
+              heroRectangle.x + heroRectangle.width - 12 &&
+            surfaceRectangle.y + surfaceRectangle.height <=
+              heroRectangle.y + heroRectangle.height - 12
+          );
+        })
+        .toBe(true);
+
+      expect(await readDocumentWidth(page)).toEqual({
+        bodyWidth: viewport.width,
+        documentWidth: viewport.width,
+        viewportWidth: viewport.width,
+      });
+    });
+  }
+});
+
 test.describe("text resize", () => {
   for (const viewport of textResizeViewports) {
     test(`keeps meaningful content available at 200% in ${formatViewport(viewport)}`, async ({
@@ -720,10 +815,8 @@ test.describe("text resize", () => {
       const heroActions = page.getByRole("navigation", {
         name: "Primary portfolio actions",
       });
-      const introWindow = page.getByRole("img", {
-        name:
-          "hivvan.dev. BACKEND SYSTEMS WITH JAVA AND PYTHON. " +
-          "DATA INTEGRITY. EXPLICIT STATE.",
+      const introWindow = page.getByRole("region", {
+        name: "hivvan.dev identity window",
       });
       const toolbox = page.getByRole("group", {
         name: "Technology toolbox",
@@ -1219,12 +1312,17 @@ test("keeps the selected mobile topic visible inside its named rail", async ({
   await expect(rail).toHaveAttribute("data-overflow-right", "false");
 
   await lastTab.click();
+  await expect(lastTab).toHaveAttribute("aria-selected", "true");
+  await expect(rail).toHaveAttribute("data-overflow-left", "true");
+  await expect(rail).toHaveAttribute("data-overflow-right", "false");
+
+  await firstTab.click();
   await expect(firstTab).toHaveAttribute("aria-selected", "true");
   await expect(rail).toHaveAttribute("data-overflow-left", "false");
   await expect(rail).toHaveAttribute("data-overflow-right", "true");
 });
 
-test("keeps the signal band behind every mobile technical topic", async ({
+test("keeps every mobile technical button inside its scroll rail", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -1241,10 +1339,11 @@ test("keeps the signal band behind every mobile technical topic", async ({
         }),
       });
       const tabs = project.locator(".project-technical-tabs");
-      const signalBand = tabs.locator(
-        ".project-technical-signal-band",
-      );
       const lastTab = tabs.getByRole("tab").last();
+
+      await expect(
+        tabs.locator(".project-technical-signal-band"),
+      ).toHaveCount(0);
 
       await lastTab.scrollIntoViewIfNeeded();
       await tabs.evaluate((element) => {
@@ -1252,15 +1351,12 @@ test("keeps the signal band behind every mobile technical topic", async ({
       });
 
       const tabsWidth = await tabs.evaluate((element) => ({
+        clientWidth: element.clientWidth,
         scrollWidth: element.scrollWidth,
-        signalBandWidth:
-          element
-            .querySelector(".project-technical-signal-band")
-            ?.getBoundingClientRect().width ?? 0,
       }));
-      const bandRectangle = await measureElement(
-        signalBand,
-        `${projectName} signal band`,
+      const tabsRectangle = await measureElement(
+        tabs,
+        `${projectName} technical topics`,
       );
       const lastTabRectangle = await measureElement(
         lastTab,
@@ -1268,17 +1364,25 @@ test("keeps the signal band behind every mobile technical topic", async ({
       );
 
       expect(
-        tabsWidth.signalBandWidth,
-        `${projectName} signal band should cover its mobile scroll width.`,
-      ).toBeGreaterThanOrEqual(tabsWidth.scrollWidth - 1);
-      expect(bandRectangle.x).toBeLessThanOrEqual(
-        lastTabRectangle.x + 1,
+        tabsWidth.scrollWidth,
+        `${projectName} technical topics should use the horizontal rail.`,
+      ).toBeGreaterThan(tabsWidth.clientWidth);
+      expect(lastTabRectangle.x).toBeGreaterThanOrEqual(
+        tabsRectangle.x - 1,
       );
       expect(
-        bandRectangle.x + bandRectangle.width,
-      ).toBeGreaterThanOrEqual(
-        lastTabRectangle.x + lastTabRectangle.width - 1,
+        lastTabRectangle.x + lastTabRectangle.width,
+      ).toBeLessThanOrEqual(
+        tabsRectangle.x + tabsRectangle.width + 1,
       );
+
+      await lastTab.click();
+      await expect(lastTab).toHaveAttribute("aria-selected", "true");
+      await expect(lastTab).toHaveCSS(
+        "background-color",
+        "rgb(179, 13, 39)",
+      );
+      await expect(lastTab).toHaveCSS("background-image", "none");
     }
   }
 });
@@ -1321,101 +1425,64 @@ test("makes every overflowing mobile region keyboard reachable", async ({ page }
   }
 });
 
-test("centers the mobile project technology matrices", async ({ page }) => {
+test("keeps compact project technology footers inside mobile viewports", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   for (const viewport of projectStackViewports) {
     await page.setViewportSize(viewport);
     await page.goto("/");
 
-    const forgeSegments = await measureTechnologySegments(page, "forge");
-    const lensSegments = await measureTechnologySegments(page, "lens");
-    const tracerSegments = await measureTechnologySegments(page, "tracer");
-    const [
-      forgePython,
-      forgeFastApi,
-      forgePostgresql,
-      forgeSqlAlchemy,
-      forgeAlembic,
-      forgeReact,
-      forgeDocker,
-    ] = forgeSegments;
-    const [
-      lensJava,
-      lensSpring,
-      lensPostgresql,
-      lensFlyway,
-      lensReact,
-      lensDocker,
-    ] = lensSegments;
-    const [
-      tracerJava,
-      tracerSpring,
-      tracerSqlite,
-      tracerFlyway,
-      tracerJdbc,
-      tracerThymeleaf,
-      tracerJpackage,
-    ] = tracerSegments;
-    const forgeWidths = forgeSegments.map(({ width }) => width);
-    const lensWidths = lensSegments.map(({ width }) => width);
-    const tracerWidths = tracerSegments.map(({ width }) => width);
-    const forgeClipPath = await page
-      .locator('[data-project="forge"]')
-      .evaluate((element) => getComputedStyle(element).clipPath);
-    const lensClipPath = await page
-      .locator('[data-project="lens"]')
-      .evaluate((element) => getComputedStyle(element).clipPath);
-    const tracerClipPath = await page
-      .locator('[data-project="tracer"]')
-      .evaluate((element) => getComputedStyle(element).clipPath);
+    const technologyBars = page.locator(".project-technology-bar");
 
-    expect(forgeSegments).toHaveLength(7);
-    expect(lensSegments).toHaveLength(6);
-    expect(tracerSegments).toHaveLength(7);
-    expect(Math.max(...forgeWidths) - Math.min(...forgeWidths)).toBeLessThanOrEqual(1);
-    expect(Math.max(...lensWidths) - Math.min(...lensWidths)).toBeLessThanOrEqual(1);
-    expect(Math.max(...tracerWidths) - Math.min(...tracerWidths)).toBeLessThanOrEqual(1);
-    expect(forgeSegments.every(({ labelFits }) => labelFits)).toBe(true);
-    expect(lensSegments.every(({ labelFits }) => labelFits)).toBe(true);
-    expect(tracerSegments.every(({ labelFits }) => labelFits)).toBe(true);
+    await expect(technologyBars).toHaveCount(3);
 
-    expect(Math.abs(forgePython.left - forgeSqlAlchemy.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(forgeFastApi.left - forgeAlembic.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(forgePostgresql.left - forgeReact.left)).toBeLessThanOrEqual(1);
-    expect(forgeFastApi.top).toBe(forgePython.top);
-    expect(forgePostgresql.top).toBe(forgePython.top);
-    expect(forgeSqlAlchemy.top).toBeGreaterThanOrEqual(forgePython.bottom);
-    expect(forgeAlembic.top).toBe(forgeSqlAlchemy.top);
-    expect(forgeReact.top).toBe(forgeSqlAlchemy.top);
-    expect(forgeSqlAlchemy.top - forgePython.bottom).toBeCloseTo(2, 2);
-    expect(forgeDocker.top).toBe(forgePython.top);
-    expect(Math.abs(forgeDocker.bottom - forgeSqlAlchemy.bottom)).toBeLessThanOrEqual(1);
-    expect(forgeDocker.left).toBeGreaterThan(forgePostgresql.left);
+    for (const technologyBar of await technologyBars.all()) {
+      const barRectangle = await measureElement(
+        technologyBar,
+        "Project technology footer",
+      );
+      const endRectangle = await measureElement(
+        technologyBar.locator(".project-technology-end"),
+        "Project technology footer end marker",
+      );
+      const labelRectangles = await technologyBar
+        .locator(".project-technology-label")
+        .evaluateAll((labels) =>
+          labels.map((label) => {
+            const rectangle = label.getBoundingClientRect();
 
-    expect(Math.abs(lensJava.left - lensReact.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(lensSpring.left - lensDocker.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(lensPostgresql.left - lensFlyway.left)).toBeLessThanOrEqual(1);
-    expect(lensFlyway.top).toBeGreaterThanOrEqual(lensPostgresql.bottom);
-    expect(lensReact.top).toBe(lensFlyway.top);
-    expect(lensDocker.top).toBe(lensFlyway.top);
+            return {
+              left: rectangle.left,
+              right: rectangle.right,
+            };
+          }),
+        );
+      const dimensions = await technologyBar.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      }));
 
-    expect(Math.abs(tracerJava.left - tracerFlyway.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(tracerSpring.left - tracerThymeleaf.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(tracerSqlite.left - tracerJpackage.left)).toBeLessThanOrEqual(1);
-    expect(tracerSpring.top).toBe(tracerJava.top);
-    expect(tracerSqlite.top).toBe(tracerJava.top);
-    expect(tracerFlyway.top).toBeGreaterThanOrEqual(tracerJava.bottom);
-    expect(tracerThymeleaf.top).toBe(tracerFlyway.top);
-    expect(tracerJpackage.top).toBe(tracerFlyway.top);
-    expect(tracerFlyway.top - tracerJava.bottom).toBeLessThanOrEqual(2);
-    expect(tracerJdbc.top).toBe(tracerJava.top);
-    expect(Math.abs(tracerJdbc.bottom - tracerFlyway.bottom)).toBeLessThanOrEqual(1);
-    expect(tracerJdbc.left).toBeGreaterThan(tracerSqlite.left);
-    expect(tracerJdbc.labelLineCount).toBe(2);
-
-    expect(forgeClipPath).not.toBe("none");
-    expect(lensClipPath).not.toBe("none");
-    expect(tracerClipPath).not.toBe("none");
+      expect(dimensions.scrollWidth).toBeLessThanOrEqual(
+        dimensions.clientWidth + 1,
+      );
+      expect(barRectangle.height).toBeGreaterThanOrEqual(24);
+      expect(barRectangle.height).toBeLessThanOrEqual(110);
+      expect(endRectangle.x + endRectangle.width).toBeLessThanOrEqual(
+        barRectangle.x + barRectangle.width + 1,
+      );
+      expect(
+        labelRectangles.every(
+          ({ left, right }) =>
+            left >= barRectangle.x - 1 &&
+            right <= barRectangle.x + barRectangle.width + 1,
+        ),
+      ).toBe(true);
+      await expect(technologyBar).toHaveCSS(
+        "border-top-color",
+        "rgb(99, 230, 211)",
+      );
+    }
   }
 });

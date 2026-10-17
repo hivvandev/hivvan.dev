@@ -9,7 +9,7 @@
 .not-found-domain {
   position: relative;
   z-index: 2;
-  color: var(--accent-on-dark);
+  color: var(--structure-on-dark);
   font-family: var(--font-mono);
   font-size: var(--type-meta);
   font-weight: 600;
@@ -27,7 +27,7 @@
 
 .not-found-copy {
   max-width: 52ch;
-  color: var(--warm-white);
+  color: var(--soft-white);
   font-size: var(--type-body);
   line-height: var(--leading-body);
 }
@@ -73,7 +73,7 @@
 
 .footer-contact-label,
 .footer-contact a {
-  color: var(--accent-on-dark);
+  color: var(--structure-on-dark);
 }
 
 .footer-contact a {

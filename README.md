@@ -33,12 +33,14 @@ Run the complete local release gate before committing or deploying:
 ```bash
 npx playwright install chromium firefox webkit
 npm run verify
+npm audit --omit=dev --audit-level=high
 ```
 
 The browser install is required once for each Playwright version. The verify
 command runs ESLint, strict TypeScript checks, a production test build and the
-Chromium, Firefox, and WebKit suite. A standalone production build remains
-available through `npm run build`.
+Chromium, Firefox, and WebKit suite. The audit checks the dependencies shipped
+with the application. A standalone production build remains available through
+`npm run build`.
 
 ## Project structure
 

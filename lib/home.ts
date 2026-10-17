@@ -59,6 +59,17 @@ export const homeHero = {
     "BACKEND SYSTEMS WITH JAVA AND PYTHON.",
     "DATA INTEGRITY. EXPLICIT STATE.",
   ] as const,
+  about: [
+    "I’m a software developer with a background in application development " +
+      "and experience working across different industries. After completing " +
+      "my degree in Multiplatform Application Development, I decided to " +
+      "continue my education and am now pursuing a degree in Software " +
+      "Development.",
+    "I enjoy tackling challenging projects, trying out different approaches " +
+      "and understanding why things work the way they do. I care about " +
+      "writing clean, maintainable code and I’m always looking for ways to " +
+      "improve both my work and my skills.",
+  ] as const,
   toolbox: {
     title: "~/toolbox",
     technologies: [

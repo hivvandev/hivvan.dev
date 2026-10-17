@@ -199,11 +199,13 @@ export function ProjectMediaViewer({
 
         <div className="project-media-window-header">
           <span className="project-media-window-dots" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+            <span data-action="close">×</span>
+            <span data-action="minimize">−</span>
+            <span data-action="expand">□</span>
           </span>
-          <span>{projectName.toLowerCase()}.viewer</span>
+          <span className="project-media-window-title">
+            {projectName.toLowerCase()}.viewer
+          </span>
           <span aria-hidden="true" className="project-media-index">
             <span key={activeMediaIndex} ref={mediaIndexRef}>
               {String(activeMediaIndex + 1).padStart(2, "0")}

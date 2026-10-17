@@ -12,12 +12,15 @@ Run the locked installation and complete verification with Node.js 24 and npm
 ```bash
 npm ci
 npm run verify
-npm audit --audit-level=high
+npm audit --omit=dev --audit-level=high
 ```
 
 `npm run verify` runs ESLint, strict TypeScript checks, a production build, and
 the Playwright suite against the production server. Playwright covers Chromium,
-Firefox, and WebKit.
+Firefox, and WebKit. The blocking dependency audit covers the packages shipped
+with the application. Run `npm audit` separately when changing development
+tooling, and review its recommendations before applying them; forced fixes can
+introduce incompatible framework versions.
 
 ## Browser contracts
 
@@ -45,10 +48,11 @@ event handlers, frames, workers, media, and objects remain blocked. Revisit the
 policy before introducing user-controlled content or changing the rendering
 model.
 
-Next.js 15 currently declares a Sharp version range below the patched 0.35
-release. The package override keeps Sharp on `0.35.3`; retain it until the
-framework dependency accepts a patched version directly. The image-delivery
-test exercises the optimizer and verifies WebP output in every browser project.
+The package overrides keep Sharp on `0.35.5` and PostCSS on `8.5.30`. Next.js
+15.5.28 accepts the pinned Sharp release, while the PostCSS pin resolves
+`source-map-js` to `1.2.2`. Review both overrides when updating Next.js. The
+image-delivery test exercises the optimizer and verifies WebP output in every
+browser project.
 
 ## Public assets
 

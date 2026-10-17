@@ -242,6 +242,12 @@ test("renders and operates the Tracer project", async ({
 
   await moneyIntegrityTab.click();
   await page.mouse.move(1, 1);
+  await expect(moneyIntegrityTab).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  await localFirstTab.click();
   await expect(localFirstTab).toHaveAttribute("aria-selected", "true");
 
   const documentWidth = await page.evaluate(() => {
@@ -336,84 +342,55 @@ test("exposes the same project capabilities across the portfolio", async ({
   const tracerProject = projectByName(page, "Tracer");
 
   const lensStack = lensProject.locator(".project-technology-bar");
-  const lensTechnicalNumbers = lensProject.locator(
-    ".project-technical-tab-number",
-  );
+  const lensTechnicalTabs = lensProject.getByRole("tab");
+  const scoringTab = lensProject.getByRole("tab", {
+    name: "Scoring",
+  });
+  const idempotencyTab = lensProject.getByRole("tab", {
+    name: "Idempotency",
+  });
   const tracerStack = tracerProject.locator(".project-technology-bar");
 
   await expect(
     forgeProject.locator(".project-technical-tab-number"),
-  ).toHaveCount(5);
-  await expect(lensTechnicalNumbers).toHaveCount(5);
-  await expect(lensTechnicalNumbers.first()).toHaveText("01");
-
-  const firstTechnicalLabel = lensProject
-    .locator(".project-technical-tab-label")
-    .first();
-  const technicalNumberSize = Number.parseFloat(
-    await lensTechnicalNumbers.first().evaluate(
-      (element) => getComputedStyle(element).fontSize,
-    ),
+  ).toHaveCount(0);
+  await expect(lensTechnicalTabs).toHaveCount(5);
+  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
+  await expect(scoringTab).toHaveCSS("background-color", "rgb(179, 13, 39)");
+  await expect(idempotencyTab).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0.97)",
   );
-  const technicalLabelSize = Number.parseFloat(
-    await firstTechnicalLabel.evaluate(
-      (element) => getComputedStyle(element).fontSize,
-    ),
-  );
-
-  expect(technicalNumberSize).toBeGreaterThan(48);
-  expect(technicalNumberSize).toBeLessThan(74);
-  expect(technicalLabelSize / technicalNumberSize).toBeGreaterThan(0.18);
-  expect(technicalLabelSize / technicalNumberSize).toBeLessThan(0.35);
   await expect(
     lensProject.locator(".project-technical-detail"),
   ).toContainText("Repeated events produce a deterministic priority.");
   await expect(
     lensProject.locator(".project-technical-index svg"),
-  ).toHaveCount(1);
-  await expect(
-    lensProject.locator(".project-technical-signal-band"),
-  ).toHaveCount(1);
-  const signalBand = lensProject.locator(
-    ".project-technical-signal-band",
-  );
-  const signalStripes = signalBand.locator(
-    ".project-technical-signal-stripes",
-  );
-  const signalTrack = signalBand.locator(
-    ".project-technical-signal-track",
-  );
-
-  await expect(signalStripes.first()).toHaveCSS(
-    "fill",
-    "rgb(220, 81, 11)",
-  );
-  await expect(signalStripes).toHaveCount(1);
-  await expect(
-    signalBand.locator("pattern"),
-  ).toHaveAttribute("x", "17");
-  await expect(signalBand).toHaveCSS("opacity", "1");
+  ).toHaveCount(0);
   await settleLensSummaryAnimation(lensProject);
 
-  await lensProject.locator(".project-technical-tab").nth(1).hover();
+  await idempotencyTab.hover();
+  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
+  await expect(idempotencyTab).toHaveAttribute(
+    "aria-selected",
+    "false",
+  );
   await expect(
-    lensProject.locator(".project-technical-index"),
-  ).toHaveAttribute("data-signal-moving", "true");
-  await expect(signalBand).toHaveCSS("opacity", "1");
-  await expect(signalTrack).toHaveCSS(
-    "animation-name",
-    "project-technical-belt-shift",
-  );
-  await expect(signalTrack).toHaveCSS(
-    "animation-play-state",
-    "running",
-  );
+    lensProject.getByRole("tabpanel"),
+  ).toContainText("Repeated events produce a deterministic priority.");
+  await expect
+    .poll(() =>
+      idempotencyTab.evaluate((element) => {
+        return getComputedStyle(element, "::after").opacity;
+      }),
+    )
+    .toBe("1");
   await expect(
     lensProject.locator(".project-media-window-seam"),
   ).toHaveCount(1);
   await expect(
     tracerProject.locator(".project-technical-tab-number"),
-  ).toHaveCount(5);
+  ).toHaveCount(0);
   await expect(tracerProject.locator(".project-media")).toHaveCount(1);
   await expect(
     tracerProject.locator(".project-media-window-seam"),
@@ -457,21 +434,21 @@ test("exposes the same project capabilities across the portfolio", async ({
       ),
     ),
   ).toBeGreaterThan(140);
-  await expect(lensTitle).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(lensTitle).toHaveCSS("color", "rgb(99, 230, 211)");
   await expect(lensTitle).toHaveCSS("font-weight", "800");
   await expect(lensTitle).toHaveCSS(
     "text-shadow",
-    "rgb(13, 63, 5) 4px 4px 0px",
+    "rgba(99, 230, 211, 0.28) 4px 4px 0px",
   );
-  await expect(tracerTitle).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(tracerTitle).toHaveCSS("color", "rgb(99, 230, 211)");
   await expect(tracerTitle).toHaveCSS(
     "text-shadow",
-    "rgb(13, 63, 5) -4px 4px 0px",
+    "rgba(99, 230, 211, 0.28) -4px 4px 0px",
   );
-  await expect(forgeTitle).toHaveCSS("color", "rgb(36, 128, 5)");
+  await expect(forgeTitle).toHaveCSS("color", "rgb(99, 230, 211)");
   await expect(forgeTitle).toHaveCSS(
     "text-shadow",
-    "rgb(13, 63, 5) -4px 4px 0px",
+    "rgba(99, 230, 211, 0.28) -4px 4px 0px",
   );
   expect(lensTitleScale).toBeCloseTo(1, 2);
   expect(
@@ -481,7 +458,7 @@ test("exposes the same project capabilities across the portfolio", async ({
   ).toContain("tektur");
   await expect(lensSummary).toHaveCSS("text-align", "justify");
   await expect(lensSummary).toHaveCSS("font-weight", "500");
-  await expect(lensSummary).toHaveCSS("color", "rgb(241, 221, 211)");
+  await expect(lensSummary).toHaveCSS("color", "rgb(244, 250, 249)");
   const lensSummarySize = Number.parseFloat(
     await lensSummary.evaluate(
       (element) => getComputedStyle(element).fontSize,
@@ -502,7 +479,7 @@ test("exposes the same project capabilities across the portfolio", async ({
   );
   await expect(
     lensStack.locator(".project-technology-label").first(),
-  ).toHaveCSS("color", "rgb(0, 0, 0)");
+  ).toHaveCSS("color", "rgb(244, 250, 249)");
 
   const lensMediaBox = await lensProject
     .locator(".project-media")
@@ -607,7 +584,8 @@ test("exposes the same project capabilities across the portfolio", async ({
     const distanceBetweenTabs =
       nextTab.x - currentTab.x - currentTab.width;
 
-    expect(Math.abs(distanceBetweenTabs)).toBeLessThanOrEqual(1);
+    expect(distanceBetweenTabs).toBeGreaterThanOrEqual(1.5);
+    expect(distanceBetweenTabs).toBeLessThanOrEqual(2.5);
   }
 
   const tabsToDetailGap =
@@ -632,12 +610,12 @@ test("exposes the same project capabilities across the portfolio", async ({
   expect(lensTechnicalScrambleCount).toBe(2);
   await expect(lensTechnicalHeading).toHaveCSS(
     "color",
-    "rgb(241, 221, 211)",
+    "rgb(244, 250, 249)",
   );
   await expect(lensTechnicalHeading).toHaveCSS("white-space", "nowrap");
   await expect(lensTechnicalBody).toHaveCSS(
     "color",
-    "rgba(241, 221, 211, 0.7)",
+    "rgba(244, 250, 249, 0.7)",
   );
   await expect(lensTechnicalBody).toHaveCSS("text-align", "justify");
   expect(lensStackBox.width).toBeGreaterThan(lensHeadingBox.width);
@@ -695,7 +673,7 @@ test("operates the Lens technical index with the keyboard", async ({
   expectNoBrowserIssues(issues);
 });
 
-test("keeps the focused Lens topic selected after pointer preview", async ({
+test("keeps the focused Lens topic selected after pointer movement", async ({
   page,
 }) => {
   const issues = watchBrowserIssues(page);
@@ -724,7 +702,7 @@ test("keeps the focused Lens topic selected after pointer preview", async ({
   expectNoBrowserIssues(issues);
 });
 
-test("previews and pins Lens technical topics", async ({ page }) => {
+test("selects Lens technical menu buttons", async ({ page }) => {
   const issues = watchBrowserIssues(page);
 
   await page.goto("/");
@@ -736,12 +714,6 @@ test("previews and pins Lens technical topics", async ({ page }) => {
   const idempotencyTab = lensProject.getByRole("tab", {
     name: "Idempotency",
   });
-  const idempotencyKey = idempotencyTab.locator(
-    ".project-technical-tab-content",
-  );
-  const signalTrack = lensProject.locator(
-    ".project-technical-signal-track",
-  );
   const readout = lensProject.getByRole("tabpanel");
 
   await expect(scoringTab).toHaveAttribute("aria-selected", "true");
@@ -751,61 +723,46 @@ test("previews and pins Lens technical topics", async ({ page }) => {
     pointerType: "touch",
   });
   await expect(scoringTab).toHaveAttribute("aria-selected", "true");
-  await expect(idempotencyTab).toHaveAttribute("data-pressed", "false");
 
   await settleLensSummaryAnimation(lensProject);
   await idempotencyTab.hover();
   await expect(scoringTab).toHaveAttribute("aria-selected", "true");
   await expect(idempotencyTab).toHaveAttribute("aria-selected", "false");
-  await expect(idempotencyTab).toHaveAttribute("data-pressed", "true");
+  await expect(idempotencyTab).toHaveCSS("color", "rgb(99, 230, 211)");
   await expect(readout).toHaveAccessibleName("Scoring");
   await expect(readout).toContainText(
-    "Exact retries recover the existing ingest result.",
+    "Repeated events produce a deterministic priority.",
   );
-  await expect(
-    idempotencyTab.locator(".project-technical-tab-number"),
-  ).toHaveCSS("color", "rgb(0, 166, 62)");
-  await expect(
-    idempotencyTab.locator(".project-technical-tab-label"),
-  ).toHaveCSS("color", "rgb(241, 221, 211)");
-  await expect(signalTrack).toHaveCSS(
-    "animation-name",
-    "project-technical-belt-shift",
-  );
-  await expect(signalTrack).toHaveCSS(
-    "animation-play-state",
-    "running",
-  );
-  await expect.poll(async () =>
-    idempotencyKey.evaluate((element) => {
-      const transform = getComputedStyle(element).transform;
-
-      return new DOMMatrix(transform).m42;
-    }),
-  ).toBeGreaterThan(4);
+  await expect
+    .poll(() =>
+      idempotencyTab.evaluate((element) => {
+        return getComputedStyle(element, "::after").opacity;
+      }),
+    )
+    .toBe("1");
 
   await idempotencyTab.click();
   await expect(idempotencyTab).toHaveAttribute("aria-selected", "true");
   await expect(readout).toHaveAccessibleName("Idempotency");
-  await expect(signalTrack).toHaveCSS(
-    "animation-play-state",
-    "paused",
+  await expect(readout).toContainText(
+    "Exact retries recover the existing ingest result.",
+  );
+  await expect(idempotencyTab).toHaveCSS(
+    "background-color",
+    "rgb(179, 13, 39)",
   );
 
   await idempotencyTab.click();
-  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
-  await expect(signalTrack).toHaveCSS(
-    "animation-play-state",
-    "paused",
-  );
-  await expect(readout).toContainText("deterministic priority");
-  await expect.poll(async () =>
-    idempotencyKey.evaluate((element) => {
-      const transform = getComputedStyle(element).transform;
+  await expect(idempotencyTab).toHaveAttribute("aria-selected", "true");
 
-      return new DOMMatrix(transform).m42;
-    }),
-  ).toBeLessThan(1);
+  await scoringTab.click();
+  await expect(scoringTab).toHaveAttribute("aria-selected", "true");
+  await expect(readout).toHaveAccessibleName("Scoring");
+  await expect(readout).toContainText("deterministic priority");
+  await expect(idempotencyTab).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0.97)",
+  );
 
   expectNoBrowserIssues(issues);
 });
@@ -960,8 +917,8 @@ test("keeps project transitions static with reduced motion", async ({
   const technicalScrambleText = technicalDetail.locator(
     ".project-technical-scramble",
   );
-  const technicalSignalTrack = lensProject.locator(
-    ".project-technical-signal-track",
+  const selectedTechnicalButton = lensProject.locator(
+    ".project-technical-tab[aria-selected='true']",
   );
 
   await expect(technicalDetail).toContainText(
@@ -976,13 +933,13 @@ test("keeps project transitions static with reduced motion", async ({
   );
   await expect(technicalScrambleText.first()).not.toHaveAttribute("style");
   await expect(technicalScrambleText.nth(1)).not.toHaveAttribute("style");
-  const reducedSignalDuration = Number.parseFloat(
-    await technicalSignalTrack.evaluate(
-      (element) => getComputedStyle(element).animationDuration,
+  const reducedTransitionDuration = Number.parseFloat(
+    await selectedTechnicalButton.evaluate(
+      (element) => getComputedStyle(element).transitionDuration,
     ),
   );
 
-  expect(reducedSignalDuration).toBeLessThanOrEqual(0.00001);
+  expect(reducedTransitionDuration).toBeLessThanOrEqual(0.00001);
 
   expectNoBrowserIssues(issues);
 });
@@ -1099,7 +1056,7 @@ test.describe("mobile project media", () => {
   });
 });
 
-test("renders the Lens technologies as static retro hardware", async ({
+test("renders the Lens technologies as a compact static footer", async ({
   page,
 }) => {
   const issues = watchBrowserIssues(page);
@@ -1112,7 +1069,8 @@ test("renders the Lens technologies as static retro hardware", async ({
   );
   const segments = stack.locator(".project-technology-segment");
   const labels = stack.locator(".project-technology-label");
-  const list = stack.locator(".project-technology-list");
+  const heading = stack.locator(".project-technology-heading");
+  const endMarker = stack.locator(".project-technology-end");
 
   await stack.scrollIntoViewIfNeeded();
   await expect(labels).toHaveText([
@@ -1124,83 +1082,44 @@ test("renders the Lens technologies as static retro hardware", async ({
     "Docker",
   ]);
   await expect(segments).toHaveCount(6);
-  await expect(stack).toHaveCSS("height", "84px");
-  await expect(segments.first()).toHaveCSS(
+  await expect(heading).toHaveText("Stack");
+  await expect(heading).toHaveCSS("color", "rgb(99, 230, 211)");
+  await expect(endMarker).toHaveCSS(
     "background-color",
-    "rgb(220, 81, 11)",
+    "rgb(99, 230, 211)",
   );
-  await expect(labels.first()).toHaveCSS("color", "rgb(0, 0, 0)");
-  await expect(labels.first()).toHaveCSS("font-weight", "700");
+  await expect(stack).toHaveCSS("border-top-color", "rgb(99, 230, 211)");
+  await expect(stack).toHaveCSS("border-top-style", "solid");
+  await expect(labels.first()).toHaveCSS("color", "rgb(244, 250, 249)");
+  await expect(labels.first()).toHaveCSS("font-weight", "500");
   await expect(labels.first()).not.toHaveAttribute("style");
   await expect(stack).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(list).toHaveCSS("background-color", "rgb(0, 0, 0)");
 
   expect(
-    await stack.evaluate(
+    await segments.first().evaluate(
       (element) => getComputedStyle(element, "::after").content,
     ),
-  ).toBe("none");
-
-  expect(
-    await stack.evaluate(
-      (element) => getComputedStyle(element, "::before").content,
-    ),
-  ).toBe("none");
+  ).toBe('"/"');
 
   expect(
     await stack.evaluate((element) =>
       getComputedStyle(element).fontFamily.toLowerCase(),
     ),
-  ).toContain("silkscreen");
-
-  expect(
-    await segments.first().evaluate(
-      (element) => getComputedStyle(element, "::before").backgroundImage,
-    ),
-  ).toBe("none");
+  ).toContain("ibmplexmono");
 
   const stackBox = await stack.boundingBox();
-  const firstSegmentBox = await segments.first().boundingBox();
-  const secondSegmentBox = await segments.nth(1).boundingBox();
 
-  if (!stackBox || !firstSegmentBox || !secondSegmentBox) {
-    throw new Error("Technology bar is not measurable.");
+  if (!stackBox) {
+    throw new Error("Technology footer is not measurable.");
   }
 
-  expect(firstSegmentBox.height).toBe(stackBox.height);
-  expect(secondSegmentBox.x).toBeGreaterThan(
-    firstSegmentBox.x + firstSegmentBox.width,
-  );
-
-  const separatorX =
-    (firstSegmentBox.x + firstSegmentBox.width + secondSegmentBox.x) / 2;
-  const separatorCutsThroughBar = await page.evaluate(
-    ({ bottom, top, x }) => {
-      const samplePoints = [top + 2, bottom - 2];
-
-      return samplePoints.every((y) => {
-        const element = document.elementFromPoint(x, y);
-
-        return !element?.closest(".project-technology-segment");
-      });
-    },
-    {
-      bottom: stackBox.y + stackBox.height,
-      top: stackBox.y,
-      x: separatorX,
-    },
-  );
-
-  expect(separatorCutsThroughBar).toBe(true);
+  expect(stackBox.height).toBeGreaterThanOrEqual(30);
+  expect(stackBox.height).toBeLessThanOrEqual(60);
 
   await segments.first().hover();
-  await expect(segments.first()).toHaveCSS(
-    "background-color",
-    "rgb(220, 81, 11)",
-  );
   await expect(labels.first()).toHaveCSS(
     "color",
-    "rgb(0, 0, 0)",
+    "rgb(244, 250, 249)",
   );
 
   expectNoBrowserIssues(issues);

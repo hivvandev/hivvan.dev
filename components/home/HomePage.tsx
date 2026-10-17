@@ -31,6 +31,7 @@ function HeroSection() {
           <div className="hero-topbar">
             <HeroActionPanel actions={homeHero.actions} />
             <HeroIntroWindow
+              about={homeHero.about}
               domain={homeHero.eyebrow}
               introductionLines={homeHero.introduction}
             />

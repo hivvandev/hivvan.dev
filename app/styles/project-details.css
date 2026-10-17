@@ -33,139 +33,94 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  min-height: clamp(4.75rem, 5.4vw, 5.5rem);
+  gap: 2px;
+  min-height: clamp(4.5rem, 5.2vw, 5.5rem);
   min-width: 0;
   align-items: stretch;
+  padding: 2px;
   overflow: hidden;
-  background: var(--bg);
-  isolation: isolate;
-}
-
-.project-technical-signal-band {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.project-technical-signal-stripes {
-  fill: var(--accent-on-dark);
-}
-
-.project-technical-signal-track {
-  animation: project-technical-belt-shift 680ms linear infinite paused;
-  transform: translateX(0);
-}
-
-.project-technical-index[data-signal-moving="true"]
-  .project-technical-signal-track {
-  animation-play-state: running;
-  will-change: transform;
-}
-
-@keyframes project-technical-belt-shift {
-  to {
-    transform: translateX(72px);
-  }
+  background: var(--soft-white);
+  clip-path: polygon(
+    0.4rem 0,
+    calc(100% - 0.4rem) 0,
+    100% 0.4rem,
+    100% calc(100% - 0.4rem),
+    calc(100% - 0.4rem) 100%,
+    0.4rem 100%,
+    0 calc(100% - 0.4rem),
+    0 0.4rem
+  );
 }
 
 .project-technical-tab {
   appearance: none;
   position: relative;
-  z-index: 1;
-  display: block;
+  display: grid;
   min-width: 0;
   min-height: 100%;
+  padding: 0.9rem 0.65rem;
   border: 0;
-  background: transparent;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.97);
+  color: var(--soft-white);
   cursor: pointer;
-  padding: 0;
   text-align: center;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.project-technical-tab-label {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-digital);
+  font-size: clamp(0.78rem, 1vw, 1.08rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
 }
 
 .project-technical-tab::after {
   position: absolute;
-  left: 50%;
-  bottom: 0.35rem;
-  width: 0;
-  height: 2px;
-  background: var(--accent-on-dark);
+  right: 50%;
+  bottom: 0.55rem;
+  width: 2.5rem;
+  height: 0.28rem;
+  background: var(--accent-primary);
   content: "";
-  transform: translateX(-50%);
-  transition: width var(--motion-fast) ease;
+  opacity: 0;
+  transform: translateX(50%) scaleX(0.25);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
 }
 
-.project-technical-tab-content {
-  display: grid;
-  width: 100%;
-  min-height: 100%;
-  place-items: center;
-  transform: translateY(0) scaleY(1);
-  transform-origin: center;
-}
-
-.project-technical-tab[data-pressed="true"]
-  .project-technical-tab-content {
-  transform: translateY(5px) scaleY(0.95);
-}
-
-.project-technical-tab:active .project-technical-tab-content {
-  transform: translateY(7px) scaleY(0.92);
-}
-
-.project-technical-tab-number,
-.project-technical-tab-label {
-  grid-area: 1 / 1;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.project-technical-tab-number {
-  z-index: 1;
-  color: var(--project-index-resting);
-  font-family: var(--font-role);
-  font-size: clamp(3.45rem, 4.05vw, 4.85rem);
-  font-weight: 800;
-  transition: color var(--motion-fast) ease;
-}
-
-.project-technical-tab-label {
-  z-index: 2;
-  max-width: calc(100% - var(--space-3));
-  overflow: hidden;
-  color: rgba(241, 221, 211, 0.88);
-  font-family: var(--font-digital);
-  font-size: clamp(0.86rem, 1.01vw, 1.16rem);
-  font-weight: 600;
-  text-overflow: clip;
-  transition: color var(--motion-fast) ease;
+.project-technical-tab[aria-selected="true"] {
+  background: #b30d27;
 }
 
 .project-technical-tab:focus-visible {
-  outline: 0;
+  z-index: 1;
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -0.4rem;
 }
 
 .project-technical-tab:focus-visible::after {
-  width: 2.5rem;
+  opacity: 1;
+  transform: translateX(50%) scaleX(1);
 }
 
-.project-technical-tab:hover .project-technical-tab-number,
-.project-technical-tab:focus-visible .project-technical-tab-number,
-.project-technical-index[data-interacting="true"]
-  .project-technical-tab[aria-selected="true"]
-  .project-technical-tab-number {
-  color: var(--interactive-on-dark);
-}
+@media (hover: hover) {
+  .project-technical-tab:not([aria-selected="true"]):hover {
+    background: var(--bg);
+    color: var(--accent-primary);
+  }
 
-.project-technical-tab:hover .project-technical-tab-label,
-.project-technical-tab:focus-visible .project-technical-tab-label,
-.project-technical-index[data-interacting="true"]
-  .project-technical-tab[aria-selected="true"]
-  .project-technical-tab-label {
-  color: var(--warm-white);
+  .project-technical-tab:not([aria-selected="true"]):hover::after {
+    opacity: 1;
+    transform: translateX(50%) scaleX(1);
+  }
 }
 
 .project-technical-detail {
@@ -198,7 +153,7 @@
 
 .project-technical-detail h4 {
   margin: 0;
-  color: var(--warm-white);
+  color: var(--soft-white);
   font-family: var(--font-mono);
   font-size: clamp(1.45rem, 2.2vw, 2rem);
   font-weight: 600;
@@ -232,98 +187,62 @@
   position: relative;
   grid-area: stack;
   min-width: 0;
+  padding-top: clamp(0.65rem, 0.9vw, 0.85rem);
+  border-top: 2px solid var(--accent-primary);
+  font-family: var(--font-digital);
   line-height: var(--leading-meta);
 }
 
-.project-technology-bar-segmented {
-  --technology-bar-cut: 0.75rem;
-  --technology-bar-step: 0.25rem;
-  height: 5.25rem;
-  min-height: 5.25rem;
-  overflow: hidden;
-  margin-top: 0;
-  padding: 0;
-  background: transparent;
-  clip-path: polygon(
-    var(--technology-bar-cut) 0,
-    calc(100% - var(--technology-bar-cut)) 0,
-    calc(100% - var(--technology-bar-cut)) var(--technology-bar-step),
-    calc(100% - var(--technology-bar-step)) var(--technology-bar-step),
-    calc(100% - var(--technology-bar-step)) var(--technology-bar-cut),
-    100% var(--technology-bar-cut),
-    100% calc(100% - var(--technology-bar-cut)),
-    calc(100% - var(--technology-bar-step))
-      calc(100% - var(--technology-bar-cut)),
-    calc(100% - var(--technology-bar-step))
-      calc(100% - var(--technology-bar-step)),
-    calc(100% - var(--technology-bar-cut))
-      calc(100% - var(--technology-bar-step)),
-    calc(100% - var(--technology-bar-cut)) 100%,
-    var(--technology-bar-cut) 100%,
-    var(--technology-bar-cut) calc(100% - var(--technology-bar-step)),
-    var(--technology-bar-step) calc(100% - var(--technology-bar-step)),
-    var(--technology-bar-step) calc(100% - var(--technology-bar-cut)),
-    0 calc(100% - var(--technology-bar-cut)),
-    0 var(--technology-bar-cut),
-    var(--technology-bar-step) var(--technology-bar-cut),
-    var(--technology-bar-step) var(--technology-bar-step),
-    var(--technology-bar-cut) var(--technology-bar-step)
-  );
-  font-family: var(--font-pixel);
-  isolation: isolate;
+.project-technology-footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(var(--space-3), 1.4vw, var(--space-5));
+  align-items: center;
+  min-width: 0;
 }
 
 .project-technology-list {
-  position: relative;
-  z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   min-width: 0;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-1) clamp(var(--space-2), 0.8vw, var(--space-3));
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--warm-white);
-  font-size: clamp(0.66rem, 0.72vw, 0.8rem);
-  font-weight: 600;
+  color: var(--soft-white);
+  font-size: clamp(0.7rem, 0.82vw, 0.88rem);
+  font-weight: 500;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
-.project-technology-bar-segmented .project-technology-list {
-  width: 100%;
-  height: 100%;
-  gap: 0.35rem;
-  padding: 0;
-  background: var(--bg);
+.project-technology-heading {
+  color: var(--accent-primary);
+  font-size: clamp(0.72rem, 0.9vw, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .project-technology-segment {
   display: inline-flex;
   align-items: center;
-  gap: clamp(0.25rem, 0.7vw, 0.7rem);
+  gap: clamp(var(--space-2), 0.8vw, var(--space-3));
+  white-space: nowrap;
 }
 
-.project-technology-bar-segmented .project-technology-segment {
-  position: relative;
-  display: grid;
-  flex: 1 1 0;
-  min-width: max-content;
-  height: 100%;
-  place-items: center;
-  overflow: hidden;
-  background: var(--accent-on-dark);
-  text-align: center;
+.project-technology-segment:not(:last-child)::after {
+  color: var(--soft-white-strong);
+  content: "/";
 }
 
 .project-technology-label {
-  position: relative;
-  z-index: 1;
   display: inline-block;
 }
 
-.project-technology-bar-segmented .project-technology-label {
-  color: var(--bg);
-  font-size: clamp(0.68rem, 0.82vw, 0.86rem);
-  font-weight: 700;
+.project-technology-end {
+  width: clamp(0.65rem, 0.8vw, 0.8rem);
+  aspect-ratio: 1;
+  background: var(--accent-primary);
+  box-shadow: 0 0 0.45rem var(--signal-glow);
 }

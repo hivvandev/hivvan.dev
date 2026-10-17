@@ -39,11 +39,11 @@ test("serves unknown routes as noindex 404 pages", async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator(".not-found-domain")).toHaveCSS(
     "color",
-    "rgb(220, 81, 11)",
+    "rgb(255, 255, 255)",
   );
   await expect(page.locator(".not-found-copy")).toHaveCSS(
     "color",
-    "rgb(241, 221, 211)",
+    "rgb(244, 250, 249)",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
