@@ -56,19 +56,19 @@ export const homeHero = {
   eyebrow: siteMeta.domain,
   title: "Héctor V.",
   introduction: [
-    "BACKEND SYSTEMS WITH JAVA AND PYTHON.",
-    "DATA INTEGRITY. EXPLICIT STATE.",
+    "APPLIED AI & FORWARD DEPLOYED ENGINEERING.",
+    "Requirements analysis, system integration and development of " +
+      "applications with LLMs, RAG and tool-using agents. Evaluation of " +
+      "results and actions, execution tracing, and measurement of " +
+      "latency and token usage.",
   ] as const,
   about: [
-    "I’m a software developer with a background in application development " +
-      "and experience working across different industries. After completing " +
-      "my degree in Multiplatform Application Development, I decided to " +
-      "continue my education and am now pursuing a degree in Software " +
-      "Development.",
-    "I enjoy tackling challenging projects, trying out different approaches " +
-      "and understanding why things work the way they do. I care about " +
-      "writing clean, maintainable code and I’m always looking for ways to " +
-      "improve both my work and my skills.",
+    "A full-stack background in Java, Python and TypeScript, with a focus " +
+      "on backend systems and data consistency. Experience in logistics and " +
+      "customer-facing roles informs a practical approach to engineering: " +
+      "understanding workflows, making constraints explicit and testing how " +
+      "software behaves when inputs change, requests are repeated or " +
+      "dependencies fail.",
   ] as const,
   toolbox: {
     title: "~/toolbox",

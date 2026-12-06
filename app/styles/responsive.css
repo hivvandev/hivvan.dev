@@ -584,14 +584,11 @@
 }
 
 @media (max-width: 620px) and (max-height: 700px) {
-  .hero-intro-position {
-    top: calc(
-      var(--space-5) + max(4.25rem, 11.5svh) - 2.125rem
-    );
+  .personal-hero {
+    padding-block: var(--space-3) var(--space-6);
   }
 
   .hero-intro-position[data-mode="expanded"] {
-    right: 1rem;
     width: min(calc(100vw - 2rem), 20rem);
   }
 }
@@ -634,6 +631,21 @@
 @media (max-width: 350px) {
   .hero-role-display {
     font-size: min(3.35rem, 17.7cqi);
+  }
+}
+
+@media (max-width: 340px), (max-width: 620px) and (max-height: 700px) {
+  .hero-topbar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-bottom: var(--space-4);
+  }
+
+  .hero-intro-position {
+    position: static;
+    align-self: flex-end;
+    margin-inline-end: clamp(0.25rem, 2vw, 0.75rem);
   }
 }
 

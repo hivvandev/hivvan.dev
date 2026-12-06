@@ -17,8 +17,11 @@ const expectedSecondaryHeroText = [
   "> github.com/hivvandev",
   "hivvan.dev",
   "OUTPUT / IDENTITY",
-  "> BACKEND SYSTEMS WITH JAVA AND PYTHON.",
-  "DATA INTEGRITY. EXPLICIT STATE.",
+  "> APPLIED AI & FORWARD DEPLOYED ENGINEERING.",
+  "Requirements analysis, system integration and development of " +
+    "applications with LLMs, RAG and tool-using agents. Evaluation of " +
+    "results and actions, execution tracing, and measurement of " +
+    "latency and token usage.",
   "ABOUT ME",
   "toolbox",
   "Java",
@@ -696,8 +699,13 @@ test("supports the identity window controls and restores focus", async ({
   await expect(windowElement).toHaveAttribute("data-mode", "expanded");
   await expect(aboutButton).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#hero-about-me")).toBeVisible();
-  await expect(page.locator("#hero-about-me")).toContainText(
-    "I’m a software developer with a background in application development",
+  await expect(page.locator("#hero-about-me")).toHaveText(
+    "A full-stack background in Java, Python and TypeScript, with a focus " +
+      "on backend systems and data consistency. Experience in logistics and " +
+      "customer-facing roles informs a practical approach to engineering: " +
+      "understanding workflows, making constraints explicit and testing how " +
+      "software behaves when inputs change, requests are repeated or " +
+      "dependencies fail.",
   );
 
   await page.getByRole("button", {
