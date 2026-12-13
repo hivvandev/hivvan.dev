@@ -31,8 +31,8 @@ The automated suite protects:
 - narrow landscape layouts and text enlarged to 200%;
 - keyboard access, focus restoration, reduced motion, and scroll reachability;
 - WCAG AA contrast and critical or serious axe findings on home and 404 pages;
-- Forge, Lens, and Tracer tabs, topic previews, screenshot navigation, and
-  lightboxes;
+- technical tabs, topic previews, screenshot navigation, and lightboxes for
+  Purchase Reconciliation, Forge, Lens, and Tracer;
 - server-rendered content, metadata, redirects, public assets, and 404 behavior;
 - production security headers and the approved image-quality path;
 - browser console warnings, page errors, and failed first-party requests.
@@ -56,7 +56,7 @@ browser project.
 
 ## Public assets
 
-Forge, Lens, and Tracer screenshots contain demonstration data only. PNG files
+Project screenshots contain demonstration data only. PNG files
 retain color profiles where needed but no author, location, device, EXIF, XMP,
 or text metadata. Technology icons and local fonts are mapped to their license
 records in [the third-party asset register](THIRD_PARTY_ASSETS.md).

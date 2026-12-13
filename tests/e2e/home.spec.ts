@@ -51,6 +51,9 @@ test("renders identity, projects and contact paths", async ({ page }) => {
     page.getByRole("heading", { level: 2, name: "PROJECTS" }),
   ).toBeVisible();
   await expect(
+    page.getByRole("heading", { level: 3, name: "Purchase Reconciliation" }),
+  ).toBeVisible();
+  await expect(
     page.getByRole("heading", { level: 3, name: "Forge" }),
   ).toBeVisible();
   await expect(
@@ -1032,9 +1035,13 @@ test("keeps the server-rendered home meaningful", async ({ request }) => {
   expect(response.status()).toBe(200);
   expect(html).toContain("Héctor V.");
   expect(html).toContain(expectedRole);
+  expect(html).toContain(">Purchase Reconciliation</h3>");
   expect(html).toContain(">Forge</h3>");
   expect(html).toContain(">Lens</h3>");
   expect(html).toContain(">Tracer</h3>");
+  expect(html.indexOf(">Purchase Reconciliation</h3>")).toBeLessThan(
+    html.indexOf(">Forge</h3>"),
+  );
   expect(html.indexOf(">Forge</h3>")).toBeLessThan(
     html.indexOf(">Lens</h3>"),
   );
@@ -1067,7 +1074,7 @@ test("keeps the hero readable when reduced motion is requested", async ({
   await expect(roleLines).toHaveCount(3);
   await expect(projectsTitleCharacters).toHaveCount(8);
   await expect(secondaryText).toHaveCount(expectedSecondaryHeroText.length);
-  await expect(projectBars).toHaveCount(3);
+  await expect(projectBars).toHaveCount(4);
   expect(
     (await roleLines.allTextContents()).map((text) => text.trim()),
   ).toEqual(expectedRoleLines);

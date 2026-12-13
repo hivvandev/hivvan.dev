@@ -126,6 +126,129 @@ export const projectsSection = {
   title: "PROJECTS",
   projects: [
     {
+      name: "Purchase Reconciliation",
+      status: "Active Development",
+      summary: {
+        layout: "stacked",
+        body:
+          "Purchase Reconciliation matches supplier invoices to purchase " +
+          "orders and delivery notes, line by line. It flags price " +
+          "differences and calculates the net value of units billed without " +
+          "proof of delivery. Buyers can trace each discrepancy to a PDF " +
+          "page or CSV row.",
+      },
+      technologies: [
+        "Python 3.14",
+        "FastAPI",
+        "PostgreSQL 17",
+        "Pydantic",
+        "Ollama",
+        "Tesseract",
+        "Docker",
+      ],
+      projectMedia: [
+        {
+          src: "/projects/purchase-reconciliation/invoice-comparison.png",
+          label: "Invoice check",
+          alt:
+            "The invoice and order both list 120 units. The delivery note " +
+            "covers 108, leaving €216 without supporting documentation.",
+          width: 2976,
+          height: 2338,
+        },
+        {
+          src: "/projects/purchase-reconciliation/invoice-reading.png",
+          label: "PDF review",
+          alt:
+            "The original PDF appears beside the draft. The reader flags " +
+            "the invoice number for review and leaves the field blank.",
+          width: 2976,
+          height: 4058,
+        },
+        {
+          src: "/projects/purchase-reconciliation/follow-up-history.png",
+          label: "Supplier follow-up",
+          alt:
+            "The buyer requested a delivery note for the last box of 12 " +
+            "towels from Harbour Linen. The follow-up is due on 18 December.",
+          width: 2760,
+          height: 2048,
+        },
+        {
+          src: "/projects/purchase-reconciliation/review-report.png",
+          label: "Saved report",
+          alt:
+            "The saved review shows €216 awaiting evidence. The delivery " +
+            "note covers nine of ten boxes.",
+          width: 2912,
+          height: 2574,
+        },
+        {
+          src: "/projects/purchase-reconciliation/duplicate-delivery.png",
+          label: "Duplicate upload",
+          alt:
+            "The app recognizes a duplicate delivery note. The documented " +
+            "quantity stays at 120 units and the difference remains €0.",
+          width: 2976,
+          height: 2832,
+        },
+      ] satisfies ProjectMediaCollection,
+      mediaPosition: "left",
+      mediaPreviewFit: "contain",
+      technicalTopics: [
+        {
+          id: "architecture",
+          label: "Architecture",
+          summary: "Reconciliation works without a language model.",
+          body:
+            "The FastAPI app and CLI share a pure Python function that " +
+            "checks each invoice line and calculates amounts with Decimal. " +
+            "If any amount is unknown, the engine withholds the total to " +
+            "avoid reporting a partial sum.",
+        },
+        {
+          id: "matching",
+          label: "Matching",
+          summary: "The same item can have two prices on one order.",
+          body:
+            "The engine indexes order lines by supplier, order number and " +
+            "line number to find the agreed price. For goods delivered in " +
+            "packs, it converts quantities using the supplier’s pack size " +
+            "on the date of each delivery note.",
+        },
+        {
+          id: "ai-validation",
+          label: "AI validation",
+          summary: "Extracted values must match the source text.",
+          body:
+            "Pydantic validates the JSON returned by the local model. The " +
+            "reader then checks each value against the cited PDF page and " +
+            "leaves unsupported fields blank. Buyers confirm the draft " +
+            "before reconciliation.",
+        },
+        {
+          id: "idempotency",
+          label: "Idempotency",
+          summary: "Repeat uploads leave quantities unchanged.",
+          body:
+            "A PostgreSQL advisory lock keyed by the PDF’s SHA-256 hash " +
+            "serializes concurrent uploads of the same file. When the " +
+            "details match, the second upload reuses the saved record so " +
+            "the delivery counts only once.",
+        },
+        {
+          id: "concurrency",
+          label: "Concurrency",
+          summary: "What if a delivery note arrives mid-review?",
+          body:
+            "Before saving, a PostgreSQL transaction checks the review " +
+            "version and evidence hash. If either has changed, the app " +
+            "returns HTTP 409 and asks the buyer to recheck the figures. " +
+            "Saved reviews keep their original snapshots.",
+        },
+      ] satisfies ProjectTechnicalTopic[],
+    },
+    {
       name: "Forge",
       status: "Active Development",
       summary: {

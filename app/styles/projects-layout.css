@@ -300,6 +300,33 @@
   }
 }
 
+/* Keep the status in flow when the two-line title or status wraps. */
+
+[data-project-entry="purchase reconciliation"] .project-editorial-heading {
+  padding-top: 0;
+}
+
+[data-project-entry="purchase reconciliation"] .project-title-row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+[data-project-entry="purchase reconciliation"] .project-status {
+  position: static;
+  grid-row: 1;
+}
+
+.project-entry[data-project-entry="purchase reconciliation"] .project-title-row h3 {
+  font-size: min(13cqi, 5rem);
+  line-height: 0.96;
+}
+
+.project-entry[data-project-entry="purchase reconciliation"]
+  .project-editorial-summary {
+  margin-top: 1.35rem;
+  text-align: left;
+}
+
 .project-entry .project-media {
   align-self: start;
   justify-items: end;

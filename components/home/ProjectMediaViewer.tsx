@@ -2,7 +2,7 @@
 
 import { animate } from "animejs/animation";
 import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import type { ProjectMediaCollection } from "@/lib/home";
 import { createMotionScope } from "./animation";
@@ -15,6 +15,74 @@ type ProjectMediaViewerProps = {
 };
 
 type MediaTransitionDirection = "next" | "previous";
+
+const previewTimeoutMs = 2500;
+
+function ScreenshotPreview({
+  media,
+  loading,
+}: {
+  media: ProjectMediaCollection[number];
+  loading: "lazy" | "eager";
+}) {
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [useOriginal, setUseOriginal] = useState(false);
+
+  useEffect(() => {
+    const image = imageRef.current;
+    if (!image || useOriginal) {
+      return;
+    }
+
+    function showOriginal() {
+      setUseOriginal(true);
+    }
+
+    if (image.complete) {
+      if (!image.naturalWidth) {
+        showOriginal();
+      }
+      return;
+    }
+
+    let timer: number;
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearTimeout(timer);
+      if (entry.isIntersecting) {
+        timer = window.setTimeout(showOriginal, previewTimeoutMs);
+      }
+    });
+
+    function stopWatching() {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    }
+
+    image.addEventListener("load", stopWatching);
+    image.addEventListener("error", showOriginal);
+    observer.observe(image);
+
+    return () => {
+      stopWatching();
+      image.removeEventListener("load", stopWatching);
+      image.removeEventListener("error", showOriginal);
+    };
+  }, [useOriginal]);
+
+  return (
+    <Image
+      ref={imageRef}
+      src={media.src}
+      alt={media.alt}
+      width={media.width}
+      height={media.height}
+      loading={loading}
+      quality={85}
+      sizes="(max-width: 980px) 86vw, 608px"
+      unoptimized={useOriginal}
+    />
+  );
+}
 
 export function ProjectMediaViewer({
   previewFit = "contain",
@@ -228,15 +296,7 @@ export function ProjectMediaViewer({
               key={activeMedia.src}
               ref={mediaTransitionRef}
             >
-              <Image
-                src={activeMedia.src}
-                alt={activeMedia.alt}
-                width={activeMedia.width}
-                height={activeMedia.height}
-                loading={activeMediaLoading}
-                quality={85}
-                sizes="(max-width: 980px) 86vw, 608px"
-              />
+              <ScreenshotPreview media={activeMedia} loading={activeMediaLoading} />
             </span>
           </button>
 
@@ -316,12 +376,12 @@ export function ProjectMediaViewer({
         <div className="project-lightbox-media" data-lightbox-close="true">
           <div className="project-lightbox-image-wrap">
             <Image
+              key={activeMedia.src}
               src={activeMedia.src}
               alt={activeMedia.alt}
               width={activeMedia.width}
               height={activeMedia.height}
-              quality={85}
-              sizes="(max-width: 980px) 92vw, 76vw"
+              unoptimized
             />
           </div>
         </div>

@@ -1,8 +1,8 @@
 # hivvan.dev
 
-Personal portfolio for Héctor Vargas. The site presents backend work through
-three projects, Forge, Lens, and Tracer, using a deliberately editorial and
-technical visual system.
+Personal portfolio for Héctor Vargas. The site presents four projects:
+Purchase Reconciliation, Forge, Lens, and Tracer. Each pairs a screenshot
+viewer with technical notes and a summary of the stack.
 
 ## Runtime
 
@@ -72,5 +72,5 @@ summarized in [the quality checks](docs/QUALITY.md).
 ## License
 
 The portfolio source is available under the [MIT License](LICENSE).
-Locally stored icons and fonts remain subject to their original licenses and
-are documented in [the third-party asset register](docs/THIRD_PARTY_ASSETS.md).
+See the [asset register](docs/THIRD_PARTY_ASSETS.md) for icon and font
+licenses and the background photograph in the Purchase Reconciliation screenshots.

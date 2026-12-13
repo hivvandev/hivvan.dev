@@ -855,14 +855,10 @@ test.describe("text resize", () => {
         ),
       );
       const projectTitleVisibleRatios = await Promise.all(
-        [0, 1].map((index) =>
-          measureAncestorVisibleAreaRatio(projectTitles.nth(index)),
-        ),
+        (await projectTitles.all()).map(measureAncestorVisibleAreaRatio),
       );
       const projectCopyVisibleRatios = await Promise.all(
-        [0, 1, 2, 3].map((index) =>
-          measureAncestorVisibleAreaRatio(projectCopy.nth(index)),
-        ),
+        (await projectCopy.all()).map(measureAncestorVisibleAreaRatio),
       );
       const mediaNamesFit = await page
         .locator(".project-media-name")
@@ -1022,6 +1018,59 @@ test.describe("text resize", () => {
         footerIsUnclipped: true,
       });
     });
+  }
+});
+
+test("keeps the Purchase Reconciliation title, viewer and stack clear at 200%", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const viewports = [
+    { width: 320, height: 568 },
+    { width: 1024, height: 768 },
+    { width: 1920, height: 1080 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await setRootTextScale(page, 2);
+
+    const project = page.locator(".project-entry").filter({
+      has: page.getByRole("heading", { name: "Purchase Reconciliation", level: 3 }),
+    });
+
+    // Measure in one frame while the hero above responds to text resizing.
+    const gaps = await project.evaluate((entry) => {
+      function bounds(selector: string) {
+        const element = entry.querySelector(selector);
+        if (!element) {
+          throw new Error(`Missing project element: ${selector}`);
+        }
+        return element.getBoundingClientRect();
+      }
+
+      const header = bounds(".project-media-window-header");
+      const viewerTitle = bounds(".project-media-window-title");
+      const counter = bounds(".project-media-index");
+      const copy = bounds(".project-technical-detail p");
+
+      return {
+        overflow: entry.scrollWidth - entry.clientWidth,
+        title: bounds("h3").top - bounds(".project-status").bottom,
+        left: viewerTitle.left - header.left,
+        counter: counter.left - viewerTitle.right,
+        right: header.right - counter.right,
+        stack: bounds(".project-technology-bar").top - copy.bottom,
+      };
+    });
+
+    expect(gaps.overflow, formatViewport(viewport)).toBeLessThanOrEqual(1);
+    expect(gaps.title).toBeGreaterThan(0);
+    expect(gaps.left).toBeGreaterThanOrEqual(-1);
+    expect(gaps.counter).toBeGreaterThan(0);
+    expect(gaps.right).toBeGreaterThanOrEqual(-1);
+    expect(gaps.stack).toBeGreaterThan(0);
   }
 });
 
@@ -1331,7 +1380,7 @@ test("keeps every mobile technical button inside its scroll rail", async ({
     await page.setViewportSize(viewport);
     await page.goto("/");
 
-    for (const projectName of ["Forge", "Lens", "Tracer"]) {
+    for (const projectName of ["Purchase Reconciliation", "Forge", "Lens", "Tracer"]) {
       const project = page.locator(".project-entry").filter({
         has: page.getByRole("heading", {
           level: 3,
@@ -1436,7 +1485,7 @@ test("keeps compact project technology footers inside mobile viewports", async (
 
     const technologyBars = page.locator(".project-technology-bar");
 
-    await expect(technologyBars).toHaveCount(3);
+    await expect(technologyBars).toHaveCount(4);
 
     for (const technologyBar of await technologyBars.all()) {
       const barRectangle = await measureElement(

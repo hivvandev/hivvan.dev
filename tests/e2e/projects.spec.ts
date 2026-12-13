@@ -4,14 +4,178 @@ import {
   expectNoBrowserIssues,
   watchBrowserIssues,
 } from "./browserIssues";
+import { measureElement } from "./layoutAssertions";
 
-test("renders Forge as the leading project", async ({ page }) => {
+test("leads with Purchase Reconciliation and keeps its topics independent of the viewer", async ({
+  page,
+}) => {
+  const issues = watchBrowserIssues(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const project = page.locator(".project-entry").first();
+  const heading = project.getByRole("heading", {
+    level: 3,
+    name: "Purchase Reconciliation",
+  });
+  const viewer = project.getByRole("group", {
+    name: "Purchase Reconciliation screenshots",
+  });
+  const preview = viewer.locator(".project-media-screen");
+  const next = viewer.getByRole("button", { name: "Next screenshot" });
+  const panel = project.getByRole("tabpanel");
+  const titleBox = await measureElement(heading, "Project title");
+  const viewerBox = await measureElement(viewer, "Screenshot viewer");
+
+  expect(viewerBox.x + viewerBox.width).toBeLessThan(titleBox.x);
+  await expect(project.locator(".project-status")).toHaveText("Active Development");
+  await expect(project.locator(".project-summary")).toContainText(
+    "matches supplier invoices to purchase orders and delivery notes",
+  );
+  await expect(project.locator(".project-technology-label")).toHaveText([
+    "Python 3.14",
+    "FastAPI",
+    "PostgreSQL 17",
+    "Pydantic",
+    "Ollama",
+    "Tesseract",
+    "Docker",
+  ]);
+  await expect(preview.locator("img")).toHaveAttribute("alt", /€216/);
+  await expect(preview.locator("img")).toHaveCSS("object-fit", "contain");
+  await expectImageLoaded(preview.locator("img"));
+  await expect(project.getByRole("tab")).toHaveCount(5);
+  await expect(panel).toContainText("Reconciliation works without a language model.");
+
+  for (const [label, detail] of [
+    ["Matching", "supplier, order number and line number"],
+    ["AI validation", "leaves unsupported fields blank"],
+    ["Idempotency", "the delivery counts only once"],
+    ["Concurrency", "HTTP 409"],
+  ]) {
+    await project.getByRole("tab", { name: label }).click();
+    await expect(panel).toContainText(detail);
+  }
+
+  const mediaName = viewer.locator(".project-media-name");
+  await expect(mediaName).toHaveText("Invoice check");
+  for (const label of [
+    "PDF review",
+    "Supplier follow-up",
+    "Saved report",
+    "Duplicate upload",
+  ]) {
+    await next.click();
+    await expect(mediaName).toHaveText(label);
+    await expectImageLoaded(preview.locator("img"));
+  }
+
+  await expect(next).toBeDisabled();
+  await expect(panel).toContainText("HTTP 409");
+  await preview.click();
+  const dialog = page.getByRole("dialog", {
+    name: "Purchase Reconciliation screenshot viewer",
+  });
+  await expect(dialog.getByRole("status")).toHaveText("5 / 5");
+  await expectImageLoaded(dialog.locator("img"));
+  await expect(dialog.locator("img")).toHaveAttribute("alt", /remains €0/);
+  await expect(dialog.locator("img")).toHaveCSS("object-fit", "contain");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(preview).toBeFocused();
+  expectNoBrowserIssues(issues);
+});
+
+test("shows the original screenshot when the preview optimizer stalls", async ({
+  page,
+}) => {
+  const original = "/projects/forge/recovery-proof.png";
+  await page.route("**/_next/image?*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get("url") === original) {
+      await page.waitForEvent("close");
+      return;
+    }
+
+    await route.continue();
+  });
+
+  await page.goto("/");
+  const preview = projectByName(page, "Forge").locator(".project-media-screen img");
+  await expectImageLoaded(preview);
+  await expect(preview).toHaveJSProperty("currentSrc", new URL(original, page.url()).href);
+});
+
+test("keeps the expanded screenshot in sync with the counter", async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto("/");
+
+  const project = projectByName(page, "Purchase Reconciliation");
+  await project.locator(".project-media-screen").click();
+  const dialog = page.getByRole("dialog");
+  const image = dialog.locator("img");
+  const files = [
+    "invoice-comparison",
+    "invoice-reading",
+    "follow-up-history",
+    "review-report",
+    "duplicate-delivery",
+  ];
+
+  for (const [index, file] of files.entries()) {
+    if (index > 0) {
+      await page.keyboard.press("ArrowRight");
+    }
+
+    await expect(dialog.getByRole("status")).toHaveText(`${index + 1} / 5`);
+    await expectImageLoaded(image);
+    const original = new URL(`/projects/purchase-reconciliation/${file}.png`, page.url());
+    await expect(image).toHaveJSProperty("currentSrc", original.href);
+  }
+});
+
+test.describe("high-density project media", () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test("enlarges Purchase Reconciliation screenshots on phones and desktops", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    for (const [width, height] of [
+      [390, 900],
+      [844, 390],
+      [932, 430],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+
+      const viewer = page.getByRole("group", {
+        name: "Purchase Reconciliation screenshots",
+      });
+      const preview = viewer.locator(".project-media-screen");
+      await expectImageLoaded(preview.locator("img"));
+      const screen = await measureElement(preview, "Screenshot preview");
+      const previewWidth = await visibleScreenshotWidth(preview.locator("img"));
+      await preview.click();
+
+      const image = page.getByRole("dialog").locator("img");
+      await expectImageLoaded(image);
+      const enlarged = await measureElement(image, "Enlarged screenshot");
+      expect(enlarged.width).toBeGreaterThan(screen.width);
+      expect(await visibleScreenshotWidth(image)).toBeGreaterThan(previewWidth);
+      await page.keyboard.press("Escape");
+    }
+  });
+});
+
+test("renders Forge with its recovery evidence on the right", async ({ page }) => {
   const issues = watchBrowserIssues(page);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
-  const projects = page.locator(".project-entry");
   const forgeProject = projectByName(page, "Forge");
   const heading = forgeProject.getByRole("heading", {
     level: 3,
@@ -34,7 +198,6 @@ test("renders Forge as the leading project", async ({ page }) => {
     ".project-technology-label",
   );
 
-  await expect(projects.first()).toContainText("Forge");
   await expect(forgeProject).toHaveAttribute(
     "data-project-entry",
     "forge",
@@ -1206,6 +1369,13 @@ async function settleLensSummaryAnimation(lensProject: Locator) {
   await summaryBody.scrollIntoViewIfNeeded();
   await expect.poll(() => summaryBody.textContent()).not.toBe(summaryText);
   await expect(summaryBody).toHaveText(summaryText);
+}
+
+async function visibleScreenshotWidth(image: Locator) {
+  return image.evaluate((element: HTMLImageElement) => {
+    const box = element.getBoundingClientRect();
+    return Math.min(box.width, box.height * element.naturalWidth / element.naturalHeight);
+  });
 }
 
 async function expectImageLoaded(projectImage: Locator) {

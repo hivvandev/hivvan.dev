@@ -11,8 +11,10 @@ monochrome CSS masks.
 
 Product names and logos remain trademarks of their respective owners.
 
-Project screenshots under `public/projects/` are first-party captures of Forge,
-Lens, and Tracer. They do not require a third-party asset notice.
+Project screenshots under `public/projects/` are first-party captures of
+Purchase Reconciliation, Forge, Lens, and Tracer. The background photograph
+as it appears in the Purchase Reconciliation screenshots is excluded from
+the MIT license. All rights to the photograph are reserved.
 
 Local fonts are covered by the following SIL Open Font License records:
 

@@ -140,10 +140,11 @@ test("home interaction states meet WCAG AA contrast", async ({ page }) => {
   await page.locator(".technology-file").first().hover();
   await expectNoContrastViolations(page);
 
-  await page.getByRole("tab", { name: "Idempotency" }).hover();
+  const lensTabs = page.getByRole("tablist", { name: "Lens technical topics" });
+  await lensTabs.getByRole("tab", { name: "Idempotency" }).hover();
   await expectNoContrastViolations(page);
 
-  const consistencyTab = page.getByRole("tab", { name: "Consistency" });
+  const consistencyTab = lensTabs.getByRole("tab", { name: "Consistency" });
 
   await consistencyTab.focus();
   await expect(consistencyTab).toHaveCSS(

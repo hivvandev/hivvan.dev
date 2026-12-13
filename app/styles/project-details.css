@@ -149,6 +149,26 @@
     grid-template-rows: minmax(2.5rem, auto) minmax(0, 1fr);
     min-height: var(--project-technical-detail-height);
   }
+
+  [data-project-entry="purchase reconciliation"] .project-technical-index {
+    container: purchase-topics / inline-size;
+    grid-template-rows: auto auto;
+  }
+
+  [data-project-entry="purchase reconciliation"] .project-technical-detail {
+    grid-template-rows: minmax(2.5rem, auto) auto;
+    align-content: start;
+  }
+}
+
+@container purchase-topics (max-width: 42rem) {
+  .project-technical-tab {
+    padding-inline: 1cqi;
+  }
+
+  .project-technical-tab-label {
+    font-size: 2cqi;
+  }
 }
 
 .project-technical-detail h4 {
@@ -166,6 +186,10 @@
 @media (min-width: 981px) {
   .project-technical-detail h4 {
     font-size: min(clamp(1.45rem, 2.2vw, 2rem), 2.4vw);
+  }
+
+  [data-project-entry="purchase reconciliation"] .project-technical-detail h4 {
+    white-space: normal;
   }
 }
 
