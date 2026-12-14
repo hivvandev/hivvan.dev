@@ -29,6 +29,16 @@ test("leads with Purchase Reconciliation and keeps its topics independent of the
 
   expect(viewerBox.x + viewerBox.width).toBeLessThan(titleBox.x);
   await expect(project.locator(".project-status")).toHaveText("Active Development");
+  const repository = project.getByRole("link", {
+    name: "View Purchase Reconciliation on GitHub",
+  });
+  await expect(repository).toBeVisible();
+  await expect(repository).toHaveAttribute(
+    "href",
+    "https://github.com/hivvandev/purchase-reconciliation",
+  );
+  await expect(repository).toHaveAttribute("target", "_blank");
+  await expect(repository).toHaveAttribute("rel", "noopener noreferrer");
   await expect(project.locator(".project-summary")).toContainText(
     "matches supplier invoices to purchase orders and delivery notes",
   );

@@ -140,6 +140,10 @@
   left: 0;
   margin: 0;
   color: var(--accent-primary);
+}
+
+.project-status,
+.project-repository {
   font-family: var(--font-digital);
   font-size: clamp(0.75rem, 0.9vw, 0.875rem);
   font-weight: 700;
@@ -307,16 +311,32 @@
 }
 
 [data-project-entry="purchase reconciliation"] .project-title-row {
-  display: grid;
-  gap: 0.35rem;
+  align-items: center;
+  gap: 0.35rem 1rem;
 }
 
 [data-project-entry="purchase reconciliation"] .project-status {
   position: static;
-  grid-row: 1;
+}
+
+.project-repository {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 1.5rem;
+  color: var(--soft-white);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+.project-repository:hover,
+.project-repository:focus-visible {
+  color: var(--accent-primary);
 }
 
 .project-entry[data-project-entry="purchase reconciliation"] .project-title-row h3 {
+  order: 1;
+  flex-basis: 100%;
   font-size: min(13cqi, 5rem);
   line-height: 0.96;
 }

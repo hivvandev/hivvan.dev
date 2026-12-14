@@ -44,6 +44,7 @@ export type ProjectSummary = {
 export type PortfolioProject = {
   name: string;
   status: "Active Development";
+  repositoryUrl?: string;
   summary: ProjectSummary;
   technologies: readonly string[];
   projectMedia: ProjectMediaCollection;
@@ -127,6 +128,7 @@ export const projectsSection = {
   projects: [
     {
       name: "Purchase Reconciliation",
+      repositoryUrl: `${siteContact.github.href}/purchase-reconciliation`,
       status: "Active Development",
       summary: {
         layout: "stacked",

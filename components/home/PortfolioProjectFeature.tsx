@@ -25,6 +25,17 @@ export function PortfolioProjectFeature({
           <div className="project-title-row">
             <h3>{project.name}</h3>
             <p className="project-status">{project.status}</p>
+            {project.repositoryUrl && (
+              <a
+                className="project-repository"
+                href={project.repositoryUrl}
+                aria-label={`View ${project.name} on GitHub`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </div>
 
           <ProjectEditorialSummary
