@@ -49,7 +49,7 @@ policy before introducing user-controlled content or changing the rendering
 model.
 
 The package overrides keep Sharp on `0.35.5` and PostCSS on `8.5.30`. Next.js
-15.5.28 accepts the pinned Sharp release, while the PostCSS pin resolves
+15.5.29 accepts the pinned Sharp release, while the PostCSS pin resolves
 `source-map-js` to `1.2.2`. Review both overrides when updating Next.js. The
 image-delivery test exercises the optimizer and verifies WebP output in every
 browser project.
